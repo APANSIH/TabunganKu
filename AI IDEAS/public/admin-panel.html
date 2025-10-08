@@ -1,0 +1,2819 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - TabunganKu</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary: #818cf8;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --light: #f3f4f6;
+            --dark: #1f2937;
+            --white: #ffffff;
+            --gray: #6b7280;
+            --card-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            min-height: 100vh;
+            transition: var(--transition);
+        }
+
+        body.dark-mode {
+            --light: #1f2937;
+            --dark: #f3f4f6;
+            --white: #374151;
+            --gray: #9ca3af;
+            background-color: #111827;
+            color: #f3f4f6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: var(--white);
+            padding: 25px 20px;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .admin-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .theme-toggle {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .fab-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 99;
+        }
+
+        .fab {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            text-decoration: none;
+            font-size: 1.2rem;
+            transition: var(--transition);
+            cursor: pointer;
+            border: none;
+        }
+
+        .fab:hover {
+            transform: scale(1.1);
+            background-color: var(--primary-dark);
+        }
+
+        .fab.secondary {
+            background-color: var(--secondary);
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+        }
+
+        body.dark-mode .card {
+            background: var(--white);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        body.dark-mode .stat-card {
+            background: var(--white);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            transform: translate(30px, -30px);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: var(--white);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-icon.users {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        }
+
+        .stat-icon.balance {
+            background: linear-gradient(135deg, var(--success), #059669);
+        }
+
+        .stat-icon.target {
+            background: linear-gradient(135deg, var(--warning), #d97706);
+        }
+
+        .stat-icon.emergency {
+            background: linear-gradient(135deg, var(--danger), #dc2626);
+        }
+
+        .stat-details h3 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-details p {
+            color: var(--gray);
+            font-size: 0.95rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--dark);
+        }
+
+        body.dark-mode .section-title {
+            color: var(--dark);
+        }
+
+        .search-container {
+            display: flex;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: var(--transition);
+            background: var(--white);
+            color: var(--dark);
+        }
+
+        body.dark-mode .search-input {
+            background: #374151;
+            border-color: #4b5563;
+            color: var(--dark);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .filter-select {
+            padding: 12px 15px;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 1rem;
+            background: var(--white);
+            color: var(--dark);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        body.dark-mode .filter-select {
+            background: #374151;
+            border-color: #4b5563;
+            color: var(--dark);
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--white);
+        }
+
+        body.dark-mode table {
+            background: var(--white);
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        body.dark-mode th, 
+        body.dark-mode td {
+            border-bottom-color: #4b5563;
+        }
+
+        th {
+            background-color: var(--light);
+            font-weight: 600;
+            color: var(--dark);
+            position: sticky;
+            top: 0;
+        }
+
+        body.dark-mode th {
+            background-color: #374151;
+            color: var(--dark);
+        }
+
+        tr:hover {
+            background-color: rgba(79, 70, 229, 0.05);
+        }
+
+        body.dark-mode tr:hover {
+            background-color: rgba(79, 70, 229, 0.1);
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background-color: var(--success);
+            color: var(--white);
+        }
+
+        .btn-success:hover {
+            background-color: #059669;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: var(--white);
+        }
+
+        .btn-danger:hover {
+            background-color: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        .btn-sm {
+            padding: 6px 10px;
+            font-size: 0.85rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .badge-warning {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .badge-danger {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background-color: var(--white);
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalFadeIn 0.3s ease;
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        body.dark-mode .modal-content {
+            background: var(--white);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        body.dark-mode .modal-header {
+            border-bottom-color: #4b5563;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        body.dark-mode .modal-title {
+            color: var(--dark);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: var(--gray);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .close-btn:hover {
+            background-color: var(--light);
+            color: var(--dark);
+        }
+
+        body.dark-mode .close-btn:hover {
+            background-color: #4b5563;
+            color: var(--dark);
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .detail-card {
+            background-color: var(--light);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        body.dark-mode .detail-card {
+            background-color: #374151;
+        }
+
+        .detail-card h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--gray);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .detail-row {
+            display: flex;
+            margin-bottom: 12px;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            width: 120px;
+            color: var(--gray);
+        }
+
+        .detail-value {
+            flex: 1;
+            color: var(--dark);
+        }
+
+        body.dark-mode .detail-value {
+            color: var(--dark);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: var(--white);
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 1001;
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+            max-width: 350px;
+        }
+
+        body.dark-mode .notification {
+            background: var(--white);
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            border-left: 4px solid var(--success);
+        }
+
+        .notification.error {
+            border-left: 4px solid var(--danger);
+        }
+
+        .notification.warning {
+            border-left: 4px solid var(--warning);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: var(--gray);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #d1d5db;
+        }
+
+        body.dark-mode .empty-state i {
+            color: #4b5563;
+        }
+
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .progress-bar-small {
+            height: 8px;
+            background-color: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            flex: 1;
+        }
+
+        body.dark-mode .progress-bar-small {
+            background-color: #4b5563;
+        }
+
+        .progress-small {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 4px;
+        }
+
+        .chart-container {
+            height: 300px;
+            margin-top: 20px;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--white);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .loading-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .loading-content {
+            background-color: var(--white);
+            padding: 30px;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        body.dark-mode .loading-content {
+            background: var(--white);
+        }
+
+        .transaction-item {
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            background-color: var(--light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        body.dark-mode .transaction-item {
+            background-color: #374151;
+        }
+
+        .transaction-type {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .transaction-type.deposit {
+            color: var(--success);
+        }
+
+        .transaction-type.withdraw {
+            color: var(--danger);
+        }
+
+        .transaction-date {
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #e5e7eb;
+            margin-bottom: 20px;
+        }
+
+        body.dark-mode .tabs {
+            border-bottom-color: #4b5563;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            font-weight: 600;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: var(--transition);
+            color: var(--gray);
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        body.dark-mode .form-label {
+            color: var(--dark);
+        }
+
+        .form-input, .form-textarea, .form-select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            background: var(--white);
+            color: var(--dark);
+            transition: var(--transition);
+        }
+
+        body.dark-mode .form-input, 
+        body.dark-mode .form-textarea, 
+        body.dark-mode .form-select {
+            background: #374151;
+            border-color: #4b5563;
+            color: var(--dark);
+        }
+
+        .form-input:focus, .form-textarea:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+            
+            th, td {
+                padding: 10px;
+                font-size: 0.9rem;
+            }
+            
+            .btn-sm {
+                padding: 4px 8px;
+                font-size: 0.75rem;
+            }
+            
+            .detail-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal-content {
+                width: 95%;
+                padding: 20px;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-shield-alt"></i> Admin Panel - TabunganKu
+            </div>
+            <div class="admin-info">
+                <button class="theme-toggle" id="themeToggle" title="Toggle Dark Mode">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <div>
+                    <i class="fas fa-user-shield"></i>
+                    <span>Administrator</span>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <!-- Stats Section -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon users">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-details">
+                    <h3 id="totalUsers">0</h3>
+                    <p>Total Pengguna</p>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon balance">
+                    <i class="fas fa-wallet"></i>
+                </div>
+                <div class="stat-details">
+                    <h3 id="totalBalance">Rp 0</h3>
+                    <p>Total Saldo</p>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon target">
+                    <i class="fas fa-bullseye"></i>
+                </div>
+                <div class="stat-details">
+                    <h3 id="totalTargets">Rp 0</h3>
+                    <p>Total Target</p>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon emergency">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="stat-details">
+                    <h3 id="pendingEmergencies">0</h3>
+                    <p>Permintaan Darurat</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Charts Section -->
+        <div class="card">
+            <div class="section-title">
+                <i class="fas fa-chart-line"></i> Analitik Data
+            </div>
+            <div class="chart-container">
+                <canvas id="userChart"></canvas>
+            </div>
+        </div>
+        
+        <!-- Users Table -->
+        <div class="card">
+            <div class="section-title">
+                <i class="fas fa-users"></i> Data Pengguna
+            </div>
+            
+            <div class="search-container">
+                <input type="text" class="search-input" id="userSearch" placeholder="Cari pengguna berdasarkan nama atau ID...">
+                <select class="filter-select" id="userFilter">
+                    <option value="all">Semua Pengguna</option>
+                    <option value="high-progress">Progress Tinggi (>75%)</option>
+                    <option value="medium-progress">Progress Sedang (25-75%)</option>
+                    <option value="low-progress">Progress Rendah (<25%)</option>
+                </select>
+            </div>
+            
+            <div class="table-container">
+                <table id="usersTable">
+                    <thead>
+                        <tr>
+                            <th>ID Akun</th>
+                            <th>Nama</th>
+                            <th>Saldo</th>
+                            <th>Target</th>
+                            <th>Progress</th>
+                            <th>Bergabung</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Users will be loaded here -->
+                    </tbody>
+                </table>
+                
+                <div id="usersEmptyState" class="empty-state" style="display: none;">
+                    <i class="fas fa-users"></i>
+                    <p>Belum ada data pengguna</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Transfer Requests Table -->
+        <div class="card">
+            <div class="section-title">
+                <i class="fas fa-money-check-alt"></i> Permintaan Transfer
+            </div>
+            
+            <div class="table-container">
+                <table id="transferTable">
+                    <thead>
+                        <tr>
+                            <th>ID Transfer</th>
+                            <th>ID Akun</th>
+                            <th>Nama</th>
+                            <th>Jumlah</th>
+                            <th>Catatan</th>
+                            <th>Tanggal</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Transfer requests will be loaded here -->
+                    </tbody>
+                </table>
+                
+                <div id="transferEmptyState" class="empty-state" style="display: none;">
+                    <i class="fas fa-money-check-alt"></i>
+                    <p>Belum ada permintaan transfer</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Emergency Requests Table -->
+        <div class="card">
+            <div class="section-title">
+                <i class="fas fa-exclamation-triangle"></i> Permintaan Darurat
+            </div>
+            
+            <div class="table-container">
+                <table id="emergencyTable">
+                    <thead>
+                        <tr>
+                            <th>ID Permintaan</th>
+                            <th>ID Akun</th>
+                            <th>Nama</th>
+                            <th>Jumlah</th>
+                            <th>Alasan</th>
+                            <th>Tanggal</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Emergency requests will be loaded here -->
+                    </tbody>
+                </table>
+                
+                <div id="emergencyEmptyState" class="empty-state" style="display: none;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <p>Belum ada permintaan darurat</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- User Detail Modal -->
+    <div class="modal" id="userModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Detail Pengguna</h3>
+                <button class="close-btn" id="closeUserModal">&times;</button>
+            </div>
+            
+            <div class="tabs">
+                <div class="tab active" data-tab="profile">Profil</div>
+                <div class="tab" data-tab="transactions">Transaksi</div>
+                <div class="tab" data-tab="emergency">Permintaan Darurat</div>
+                <div class="tab" data-tab="targets">Target Tabungan</div>
+                <div class="tab" data-tab="notifications">Notifikasi</div>
+                <div class="tab" data-tab="settings">Pengaturan</div>
+            </div>
+            
+            <div class="tab-content active" id="profile-tab">
+                <div class="detail-grid">
+                    <div class="detail-card">
+                        <h4><i class="fas fa-user"></i> Informasi Akun</h4>
+                        <div class="detail-row">
+                            <div class="detail-label">ID Akun:</div>
+                            <div class="detail-value" id="modalAccountId"></div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Nama:</div>
+                            <div class="detail-value" id="modalUsername"></div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Email:</div>
+                            <div class="detail-value" id="modalEmail"></div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Nomor HP:</div>
+                            <div class="detail-value" id="modalPhone"></div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Tanggal Lahir:</div>
+                            <div class="detail-value" id="modalBirthdate"></div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Bergabung:</div>
+                            <div class="detail-value" id="modalJoinDate"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-card">
+                        <h4><i class="fas fa-wallet"></i> Informasi Keuangan</h4>
+                        <div class="detail-row">
+                            <div class="detail-label">Saldo:</div>
+                            <div class="detail-value" id="modalBalance"></div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Target:</div>
+                            <div class="detail-value" id="modalTarget"></div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Progress:</div>
+                            <div class="detail-value">
+                                <div class="progress-container">
+                                    <div class="progress-bar-small">
+                                        <div class="progress-small" id="modalProgressBar"></div>
+                                    </div>
+                                    <span id="modalProgressText">0%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-card">
+                        <h4><i class="fas fa-chart-line"></i> Statistik Transaksi</h4>
+                        <div class="detail-row">
+                            <div class="detail-label">Total Transaksi:</div>
+                            <div class="detail-value" id="modalTotalTransactions">0</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Total Pemasukan:</div>
+                            <div class="detail-value" id="modalTotalIncome">Rp 0</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Total Pengeluaran:</div>
+                            <div class="detail-value" id="modalTotalExpense">Rp 0</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Rata-rata Transaksi:</div>
+                            <div class="detail-value" id="modalAvgTransaction">Rp 0</div>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-card">
+                        <h4><i class="fas fa-bullseye"></i> Target Tabungan</h4>
+                        <div id="modalTargetsList">
+                            <div class="empty-state">
+                                <i class="fas fa-bullseye"></i>
+                                <p>Belum ada target tabungan</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="transactions-tab">
+                <div id="transactionsList">
+                    <!-- Transactions will be loaded here -->
+                </div>
+            </div>
+            
+            <div class="tab-content" id="emergency-tab">
+                <div id="emergencyList">
+                    <!-- Emergency requests will be loaded here -->
+                </div>
+            </div>
+            
+            <div class="tab-content" id="targets-tab">
+                <div id="targetsList">
+                    <!-- Targets will be loaded here -->
+                </div>
+            </div>
+            
+            <div class="tab-content" id="notifications-tab">
+                <div id="notificationsList">
+                    <!-- Notifications will be loaded here -->
+                </div>
+            </div>
+            
+            <div class="tab-content" id="settings-tab">
+                <div class="detail-grid">
+                    <div class="detail-card">
+                        <h4><i class="fas fa-bell"></i> Notifikasi</h4>
+                        <div class="detail-row">
+                            <div class="detail-label">Notifikasi Aplikasi:</div>
+                            <div class="detail-value" id="modalAppNotifications">-</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Notifikasi Email:</div>
+                            <div class="detail-value" id="modalEmailNotifications">-</div>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-card">
+                        <h4><i class="fas fa-lock"></i> Keamanan</h4>
+                        <div class="detail-row">
+                            <div class="detail-label">PIN Aktif:</div>
+                            <div class="detail-value" id="modalPinEnabled">-</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Biometrik Aktif:</div>
+                            <div class="detail-value" id="modalBiometricEnabled">-</div>
+                        </div>
+                    </div>
+                    
+                    <div class="detail-card">
+                        <h4><i class="fas fa-clock"></i> Pengingat</h4>
+                        <div id="modalRemindersList">
+                            <div class="empty-state">
+                                <i class="fas fa-clock"></i>
+                                <p>Belum ada pengingat</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-actions">
+                <button class="btn btn-danger" id="deleteUserBtn">
+                    <i class="fas fa-trash"></i> Hapus Akun
+                </button>
+                <button class="btn btn-primary" id="editUserBtn">
+                    <i class="fas fa-edit"></i> Edit Akun
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Edit User Modal -->
+    <div class="modal" id="editUserModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Edit Pengguna</h3>
+                <button class="close-btn" id="closeEditUserModal">&times;</button>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="editAccountId">ID Akun</label>
+                <input type="text" class="form-input" id="editAccountId" readonly>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="editUsername">Nama</label>
+                <input type="text" class="form-input" id="editUsername" required>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="editEmail">Email</label>
+                <input type="email" class="form-input" id="editEmail">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="editPhone">Nomor HP</label>
+                <input type="tel" class="form-input" id="editPhone">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="editBalance">Saldo</label>
+                <input type="number" class="form-input" id="editBalance" min="0">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="editTarget">Target Tabungan</label>
+                <input type="number" class="form-input" id="editTarget" min="0">
+            </div>
+            
+            <div class="modal-actions">
+                <button class="btn btn-danger" id="cancelEditUserBtn">Batal</button>
+                <button class="btn btn-primary" id="saveUserBtn">
+                    <i class="fas fa-save"></i> Simpan Perubahan
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Transfer Detail Modal -->
+    <div class="modal" id="transferModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Detail Permintaan Transfer</h3>
+                <button class="close-btn" id="closeTransferModal">&times;</button>
+            </div>
+            
+            <div class="transfer-details">
+                <div class="detail-row">
+                    <div class="detail-label">ID Transfer:</div>
+                    <div class="detail-value" id="modalTransferId"></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">ID Akun:</div>
+                    <div class="detail-value" id="modalTransferAccountId"></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Nama Pengguna:</div>
+                    <div class="detail-value" id="modalTransferUsername"></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Jumlah:</div>
+                    <div class="detail-value" id="modalTransferAmount"></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Catatan:</div>
+                    <div class="detail-value" id="modalTransferNote"></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Tanggal:</div>
+                    <div class="detail-value" id="modalTransferDate"></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Status:</div>
+                    <div class="detail-value" id="modalTransferStatus"></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Bukti Transfer:</div>
+                    <div class="detail-value">
+                        <img id="modalTransferProof" style="max-width: 100%; border-radius: 8px; margin-top: 10px;">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-actions">
+                <button class="btn btn-danger" id="rejectTransferBtn">
+                    <i class="fas fa-times"></i> Tolak
+                </button>
+                <button class="btn btn-success" id="approveTransferBtn">
+                    <i class="fas fa-check"></i> Setujui
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Emergency Detail Modal -->
+    <div class="modal" id="emergencyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Detail Permintaan Darurat</h3>
+                <button class="close-btn" id="closeEmergencyModal">&times;</button>
+            </div>
+            
+            <div class="emergency-details">
+                <div class="detail-row">
+                    <div class="detail-label">ID Permintaan:</div>
+                    <div class="detail-value" id="modalRequestId"></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">ID Akun:</div>
+                    <div class="detail-value" id="modalEmergencyAccountId"></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Nama Pengguna:</div>
+                    <div class="detail-value" id="modalEmergencyUsername"></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Jumlah:</div>
+                    <div class="detail-value" id="modalEmergencyAmount"></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Alasan:</div>
+                    <div class="detail-value" id="modalEmergencyReason"></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Tanggal:</div>
+                    <div class="detail-value" id="modalEmergencyDate"></div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Status:</div>
+                    <div class="detail-value" id="modalEmergencyStatus"></div>
+                </div>
+            </div>
+            
+            <div class="modal-actions">
+                <button class="btn btn-danger" id="rejectEmergencyBtn">
+                    <i class="fas fa-times"></i> Tolak
+                </button>
+                <button class="btn btn-success" id="approveEmergencyBtn">
+                    <i class="fas fa-check"></i> Setujui
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notification Modal -->
+    <div class="modal" id="notificationModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Kirim Notifikasi</h3>
+                <button class="close-btn" id="closeNotificationModal">&times;</button>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="notificationRecipient">Penerima</label>
+                <select class="form-select" id="notificationRecipient">
+                    <option value="all">Semua Pengguna</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="notificationType">Tipe Notifikasi</label>
+                <select class="form-select" id="notificationType">
+                    <option value="info">Informasi</option>
+                    <option value="success">Sukses</option>
+                    <option value="warning">Peringatan</option>
+                    <option value="error">Error</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="notificationMessage">Pesan</label>
+                <textarea class="form-textarea" id="notificationMessage" rows="4" placeholder="Masukkan pesan notifikasi"></textarea>
+            </div>
+            
+            <div class="modal-actions">
+                <button class="btn btn-primary" id="sendNotificationBtn">
+                    <i class="fas fa-paper-plane"></i> Kirim Notifikasi
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recovery Modal -->
+    <div class="modal" id="adminRecoveryModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Pengembalian Akun</h3>
+                <button class="close-btn" id="closeAdminRecoveryModal">&times;</button>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="recoveryAccountIdSelect">Pilih Akun</label>
+                <select class="form-select" id="recoveryAccountIdSelect">
+                    <option value="">-- Pilih Akun --</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="recoveryCodeDisplay">Kode Pengembalian</label>
+                <div class="form-input" id="recoveryCodeDisplay" style="text-align: center; font-weight: bold; font-size: 1.5rem; letter-spacing: 5px;">-----</div>
+            </div>
+            
+            <div class="modal-actions">
+                <button class="btn btn-primary" id="generateRecoveryCodeBtn">
+                    <i class="fas fa-key"></i> Generate Kode
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <i class="fas fa-info-circle"></i>
+        <span id="notificationMessage">Notifikasi</span>
+    </div>
+    
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <p>Memuat data...</p>
+        </div>
+    </div>
+    
+    <!-- FAB Container -->
+    <div class="fab-container">
+        <a href="index.html" class="fab" title="Halaman Pengguna">
+            <i class="fas fa-user"></i>
+        </a>
+        <button class="fab secondary" id="refreshBtn" title="Refresh Data">
+            <i class="fas fa-sync-alt"></i>
+        </button>
+        <button class="fab secondary" id="notificationBtn" title="Kirim Notifikasi">
+            <i class="fas fa-bell"></i>
+        </button>
+        <button class="fab secondary" id="adminRecoveryBtn" title="Pengembalian Akun">
+            <i class="fas fa-life-ring"></i>
+        </button>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const totalUsers = document.getElementById('totalUsers');
+            const totalBalance = document.getElementById('totalBalance');
+            const totalTargets = document.getElementById('totalTargets');
+            const pendingEmergencies = document.getElementById('pendingEmergencies');
+            
+            const usersTable = document.getElementById('usersTable').getElementsByTagName('tbody')[0];
+            const usersEmptyState = document.getElementById('usersEmptyState');
+            const userSearch = document.getElementById('userSearch');
+            const userFilter = document.getElementById('userFilter');
+            
+            const transferTable = document.getElementById('transferTable').getElementsByTagName('tbody')[0];
+            const transferEmptyState = document.getElementById('transferEmptyState');
+            
+            const emergencyTable = document.getElementById('emergencyTable').getElementsByTagName('tbody')[0];
+            const emergencyEmptyState = document.getElementById('emergencyEmptyState');
+            
+            const userModal = document.getElementById('userModal');
+            const closeUserModal = document.getElementById('closeUserModal');
+            const editUserBtn = document.getElementById('editUserBtn');
+            const deleteUserBtn = document.getElementById('deleteUserBtn');
+            
+            // Edit User Modal Elements
+            const editUserModal = document.getElementById('editUserModal');
+            const closeEditUserModal = document.getElementById('closeEditUserModal');
+            const saveUserBtn = document.getElementById('saveUserBtn');
+            const cancelEditUserBtn = document.getElementById('cancelEditUserBtn');
+            const editAccountId = document.getElementById('editAccountId');
+            const editUsername = document.getElementById('editUsername');
+            const editEmail = document.getElementById('editEmail');
+            const editPhone = document.getElementById('editPhone');
+            const editBalance = document.getElementById('editBalance');
+            const editTarget = document.getElementById('editTarget');
+            
+            const transferModal = document.getElementById('transferModal');
+            const closeTransferModal = document.getElementById('closeTransferModal');
+            const approveTransferBtn = document.getElementById('approveTransferBtn');
+            const rejectTransferBtn = document.getElementById('rejectTransferBtn');
+            
+            const emergencyModal = document.getElementById('emergencyModal');
+            const closeEmergencyModal = document.getElementById('closeEmergencyModal');
+            const approveEmergencyBtn = document.getElementById('approveEmergencyBtn');
+            const rejectEmergencyBtn = document.getElementById('rejectEmergencyBtn');
+            
+            // Notification Modal Elements
+            const notificationModal = document.getElementById('notificationModal');
+            const closeNotificationModal = document.getElementById('closeNotificationModal');
+            const notificationRecipient = document.getElementById('notificationRecipient');
+            const notificationType = document.getElementById('notificationType');
+            const notificationMessage = document.getElementById('notificationMessage');
+            const sendNotificationBtn = document.getElementById('sendNotificationBtn');
+            
+            // Recovery Modal Elements
+            const adminRecoveryModal = document.getElementById('adminRecoveryModal');
+            const closeAdminRecoveryModal = document.getElementById('closeAdminRecoveryModal');
+            const recoveryAccountIdSelect = document.getElementById('recoveryAccountIdSelect');
+            const recoveryCodeDisplay = document.getElementById('recoveryCodeDisplay');
+            const generateRecoveryCodeBtn = document.getElementById('generateRecoveryCodeBtn');
+            
+            // User Detail Modal Elements
+            const modalAccountId = document.getElementById('modalAccountId');
+            const modalUsername = document.getElementById('modalUsername');
+            const modalEmail = document.getElementById('modalEmail');
+            const modalJoinDate = document.getElementById('modalJoinDate');
+            const modalBalance = document.getElementById('modalBalance');
+            const modalTarget = document.getElementById('modalTarget');
+            const modalProgressBar = document.getElementById('modalProgressBar');
+            const modalProgressText = document.getElementById('modalProgressText');
+            const modalTotalTransactions = document.getElementById('modalTotalTransactions');
+            const modalTotalIncome = document.getElementById('modalTotalIncome');
+            const modalTotalExpense = document.getElementById('modalTotalExpense');
+            const modalAvgTransaction = document.getElementById('modalAvgTransaction');
+            const modalTargetsList = document.getElementById('modalTargetsList');
+            
+            // Transfer Detail Modal Elements
+            const modalTransferId = document.getElementById('modalTransferId');
+            const modalTransferAccountId = document.getElementById('modalTransferAccountId');
+            const modalTransferUsername = document.getElementById('modalTransferUsername');
+            const modalTransferAmount = document.getElementById('modalTransferAmount');
+            const modalTransferNote = document.getElementById('modalTransferNote');
+            const modalTransferDate = document.getElementById('modalTransferDate');
+            const modalTransferStatus = document.getElementById('modalTransferStatus');
+            const modalTransferProof = document.getElementById('modalTransferProof');
+            
+            // Emergency Detail Modal Elements
+            const modalRequestId = document.getElementById('modalRequestId');
+            const modalEmergencyAccountId = document.getElementById('modalEmergencyAccountId');
+            const modalEmergencyUsername = document.getElementById('modalEmergencyUsername');
+            const modalEmergencyAmount = document.getElementById('modalEmergencyAmount');
+            const modalEmergencyReason = document.getElementById('modalEmergencyReason');
+            const modalEmergencyDate = document.getElementById('modalEmergencyDate');
+            const modalEmergencyStatus = document.getElementById('modalEmergencyStatus');
+            const notification = document.getElementById('notification');
+            const refreshBtn = document.getElementById('refreshBtn');
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            const themeToggle = document.getElementById('themeToggle');
+            const notificationBtn = document.getElementById('notificationBtn');
+            const adminRecoveryBtn = document.getElementById('adminRecoveryBtn');
+            
+            // Chart
+            let userChart = null;
+            
+            // Current user, transfer request, and emergency request being processed
+            let currentUser = null;
+            let currentTransferRequest = null;
+            let currentEmergencyRequest = null;
+            let allUsersData = {};
+            
+            // Check for dark mode preference
+            if (localStorage.getItem('darkMode') === 'true' || 
+                (!localStorage.getItem('darkMode') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.body.classList.add('dark-mode');
+                themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+            }
+            
+            // Toggle dark mode
+            themeToggle.addEventListener('click', function() {
+                document.body.classList.toggle('dark-mode');
+                const isDarkMode = document.body.classList.contains('dark-mode');
+                localStorage.setItem('darkMode', isDarkMode);
+                themeToggle.innerHTML = isDarkMode ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+                
+                // Update chart if it exists
+                if (userChart) {
+                    updateChartTheme();
+                }
+            });
+            
+            // Tab functionality
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // Remove active class from all tabs and contents
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    
+                    // Add active class to clicked tab and corresponding content
+                    this.classList.add('active');
+                    document.getElementById(`${tabId}-tab`).classList.add('active');
+                    
+                    // Load tab-specific data
+                    if (tabId === 'transactions' && currentUser) {
+                        loadUserTransactions(currentUser);
+                    } else if (tabId === 'emergency' && currentUser) {
+                        loadUserEmergencyRequests(currentUser);
+                    } else if (tabId === 'targets' && currentUser) {
+                        loadUserTargets(currentUser);
+                    } else if (tabId === 'notifications' && currentUser) {
+                        loadUserNotifications(currentUser);
+                    } else if (tabId === 'settings' && currentUser) {
+                        loadUserSettings(currentUser);
+                    }
+                });
+            });
+            
+            // Format Currency
+            function formatCurrency(amount) {
+                return new Intl.NumberFormat('id-ID', {
+                    style: 'currency',
+                    currency: 'IDR',
+                    minimumFractionDigits: 0
+                }).format(amount);
+            }
+            
+            // Format Date
+            function formatDate(dateString) {
+                const options = { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+                return new Date(dateString).toLocaleDateString('id-ID', options);
+            }
+            
+            // Show Loading
+            function showLoading() {
+                loadingOverlay.classList.add('active');
+            }
+            
+            // Hide Loading
+            function hideLoading() {
+                loadingOverlay.classList.remove('active');
+            }
+            
+            // Show Notification
+            function showNotification(message, type = 'success') {
+                notificationMessage.textContent = message;
+                notification.className = `notification ${type} show`;
+                
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 3000);
+            }
+            
+            // Load All Users Data
+            async function loadAllUsers() {
+                showLoading();
+                
+                try {
+                    const response = await fetch('/api/all-users');
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        allUsersData = data.users;
+                        const users = data.users;
+                        
+                        // Update stats
+                        updateStats(users);
+                        
+                        // Update users table
+                        updateUsersTable(users);
+                        
+                        // Update transfer requests table
+                        updateTransferTable(users);
+                        
+                        // Update emergency requests table
+                        updateEmergencyTable(users);
+                        
+                        // Update chart
+                        updateChart(users);
+                    } else {
+                        showNotification('Gagal memuat data pengguna', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error loading users:', error);
+                    showNotification('Terjadi kesalahan saat memuat data', 'error');
+                } finally {
+                    hideLoading();
+                }
+            }
+            
+            // Update Stats
+            function updateStats(users) {
+                const userCount = Object.keys(users).length;
+                let balanceSum = 0;
+                let targetSum = 0;
+                let pendingCount = 0;
+                
+                for (const accountId in users) {
+                    const user = users[accountId];
+                    balanceSum += user.balance || 0;
+                    targetSum += user.target || 0;
+                    
+                    if (user.emergencyRequests) {
+                        pendingCount += user.emergencyRequests.filter(req => req.status === 'pending').length;
+                    }
+                }
+                
+                // Animate counter
+                animateCounter(totalUsers, 0, userCount, 1000);
+                animateCounter(totalBalance, 0, balanceSum, 1000, true);
+                animateCounter(totalTargets, 0, targetSum, 1000, true);
+                animateCounter(pendingEmergencies, 0, pendingCount, 1000);
+            }
+            
+            // Animate Counter
+            function animateCounter(element, start, end, duration, isCurrency = false) {
+                const startTime = performance.now();
+                
+                function updateCounter(currentTime) {
+                    const elapsedTime = currentTime - startTime;
+                    const progress = Math.min(elapsedTime / duration, 1);
+                    
+                    const currentValue = start + (end - start) * progress;
+                    
+                    if (isCurrency) {
+                        element.textContent = formatCurrency(Math.floor(currentValue));
+                    } else {
+                        element.textContent = Math.floor(currentValue).toString();
+                    }
+                    
+                    if (progress < 1) {
+                        requestAnimationFrame(updateCounter);
+                    }
+                }
+                
+                requestAnimationFrame(updateCounter);
+            }
+            
+            // Update Users Table
+            function updateUsersTable(users) {
+                usersTable.innerHTML = '';
+                
+                if (Object.keys(users).length === 0) {
+                    usersEmptyState.style.display = 'block';
+                    return;
+                }
+                
+                usersEmptyState.style.display = 'none';
+                
+                // Apply search and filter
+                const searchTerm = userSearch.value.toLowerCase();
+                const filterValue = userFilter.value;
+                
+                const filteredUsers = Object.entries(users).filter(([accountId, user]) => {
+                    // Apply search
+                    const matchesSearch = user.username.toLowerCase().includes(searchTerm) || 
+                                         accountId.toLowerCase().includes(searchTerm);
+                    
+                    // Apply filter
+                    let matchesFilter = true;
+                    if (filterValue !== 'all') {
+                        const progress = user.target > 0 ? Math.min(100, (user.balance / user.target) * 100) : 0;
+                        
+                        if (filterValue === 'high-progress') {
+                            matchesFilter = progress > 75;
+                        } else if (filterValue === 'medium-progress') {
+                            matchesFilter = progress >= 25 && progress <= 75;
+                        } else if (filterValue === 'low-progress') {
+                            matchesFilter = progress < 25;
+                        }
+                    }
+                    
+                    return matchesSearch && matchesFilter;
+                });
+                
+                if (filteredUsers.length === 0) {
+                    usersEmptyState.style.display = 'block';
+                    usersEmptyState.innerHTML = `
+                        <i class="fas fa-search"></i>
+                        <p>Tidak ada pengguna yang cocok dengan pencarian atau filter</p>
+                    `;
+                    return;
+                }
+                
+                filteredUsers.forEach(([accountId, user]) => {
+                    const progress = user.target > 0 ? Math.min(100, (user.balance / user.target) * 100) : 0;
+                    
+                    const row = usersTable.insertRow();
+                    
+                    row.innerHTML = `
+                        <td>${user.accountId}</td>
+                        <td>${user.username}</td>
+                        <td>${formatCurrency(user.balance)}</td>
+                        <td>${formatCurrency(user.target)}</td>
+                        <td>
+                            <div class="progress-container">
+                                <div class="progress-bar-small">
+                                    <div class="progress-small" style="width: ${progress}%"></div>
+                                </div>
+                                <span>${progress.toFixed(1)}%</span>
+                            </div>
+                        </td>
+                        <td>${formatDate(user.joinDate)}</td>
+                        <td>
+                            <button class="btn btn-primary btn-sm view-user-btn" data-account-id="${user.accountId}">
+                                <i class="fas fa-eye"></i> Detail
+                            </button>
+                        </td>
+                    `;
+                });
+                
+                // Add event listeners to view buttons
+                document.querySelectorAll('.view-user-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const accountId = this.getAttribute('data-account-id');
+                        viewUserDetails(accountId);
+                    });
+                });
+            }
+            
+            // Update Transfer Table
+            function updateTransferTable(users) {
+                transferTable.innerHTML = '';
+                let hasRequests = false;
+                
+                for (const accountId in users) {
+                    const user = users[accountId];
+                    
+                    if (user.transferRequests && user.transferRequests.length > 0) {
+                        hasRequests = true;
+                        
+                        user.transferRequests.forEach(request => {
+                            const row = transferTable.insertRow();
+                            
+                            let statusBadge = '';
+                            if (request.status === 'pending') {
+                                statusBadge = '<span class="badge badge-warning">Menunggu</span>';
+                            } else if (request.status === 'approved') {
+                                statusBadge = '<span class="badge badge-success">Disetujui</span>';
+                            } else if (request.status === 'rejected') {
+                                statusBadge = '<span class="badge badge-danger">Ditolak</span>';
+                            }
+                            
+                            let actionButton = '';
+                            if (request.status === 'pending') {
+                                actionButton = `
+                                    <button class="btn btn-primary btn-sm process-transfer-btn" 
+                                            data-account-id="${accountId}" 
+                                            data-request-id="${request.id}">
+                                        <i class="fas fa-cog"></i> Proses
+                                    </button>
+                                `;
+                            }
+                            
+                            row.innerHTML = `
+                                <td>${request.id}</td>
+                                <td>${accountId}</td>
+                                <td>${user.username}</td>
+                                <td>${formatCurrency(request.amount)}</td>
+                                <td>${request.note}</td>
+                                <td>${formatDate(request.date)}</td>
+                                <td>${statusBadge}</td>
+                                <td>${actionButton}</td>
+                            `;
+                        });
+                    }
+                }
+                
+                if (!hasRequests) {
+                    transferEmptyState.style.display = 'block';
+                } else {
+                    transferEmptyState.style.display = 'none';
+                    
+                    // Add event listeners to process buttons
+                    document.querySelectorAll('.process-transfer-btn').forEach(btn => {
+                        btn.addEventListener('click', function() {
+                            const accountId = this.getAttribute('data-account-id');
+                            const requestId = this.getAttribute('data-request-id');
+                            processTransferRequest(accountId, requestId);
+                        });
+                    });
+                }
+            }
+            
+            // Update Emergency Table
+            function updateEmergencyTable(users) {
+                emergencyTable.innerHTML = '';
+                let hasRequests = false;
+                
+                for (const accountId in users) {
+                    const user = users[accountId];
+                    
+                    if (user.emergencyRequests && user.emergencyRequests.length > 0) {
+                        hasRequests = true;
+                        
+                        user.emergencyRequests.forEach(request => {
+                            const row = emergencyTable.insertRow();
+                            
+                            let statusBadge = '';
+                            if (request.status === 'pending') {
+                                statusBadge = '<span class="badge badge-warning">Menunggu</span>';
+                            } else if (request.status === 'approved') {
+                                statusBadge = '<span class="badge badge-success">Disetujui</span>';
+                            } else if (request.status === 'rejected') {
+                                statusBadge = '<span class="badge badge-danger">Ditolak</span>';
+                            }
+                            
+                            let actionButton = '';
+                            if (request.status === 'pending') {
+                                actionButton = `
+                                    <button class="btn btn-primary btn-sm process-emergency-btn" 
+                                            data-account-id="${accountId}" 
+                                            data-request-id="${request.id}">
+                                        <i class="fas fa-cog"></i> Proses
+                                    </button>
+                                `;
+                            }
+                            
+                            row.innerHTML = `
+                                <td>${request.id}</td>
+                                <td>${accountId}</td>
+                                <td>${user.username}</td>
+                                <td>${formatCurrency(request.amount)}</td>
+                                <td>${request.reason}</td>
+                                <td>${formatDate(request.date)}</td>
+                                <td>${statusBadge}</td>
+                                <td>${actionButton}</td>
+                            `;
+                        });
+                    }
+                }
+                
+                if (!hasRequests) {
+                    emergencyEmptyState.style.display = 'block';
+                } else {
+                    emergencyEmptyState.style.display = 'none';
+                    
+                    // Add event listeners to process buttons
+                    document.querySelectorAll('.process-emergency-btn').forEach(btn => {
+                        btn.addEventListener('click', function() {
+                            const accountId = this.getAttribute('data-account-id');
+                            const requestId = this.getAttribute('data-request-id');
+                            processEmergencyRequest(accountId, requestId);
+                        });
+                    });
+                }
+            }
+            
+            // Update Chart
+            function updateChart(users) {
+                const ctx = document.getElementById('userChart').getContext('2d');
+                
+                // Prepare data for chart
+                const userLabels = [];
+                const balanceData = [];
+                const targetData = [];
+                
+                // Sort users by balance (descending) and take top 10
+                const sortedUsers = Object.entries(users)
+                    .sort((a, b) => b[1].balance - a[1].balance)
+                    .slice(0, 10);
+                
+                sortedUsers.forEach(([accountId, user]) => {
+                    userLabels.push(user.username);
+                    balanceData.push(user.balance);
+                    targetData.push(user.target);
+                });
+                
+                // Destroy existing chart if it exists
+                if (userChart) {
+                    userChart.destroy();
+                }
+                
+                // Create new chart
+                const isDarkMode = document.body.classList.contains('dark-mode');
+                const textColor = isDarkMode ? '#f3f4f6' : '#1f2937';
+                const gridColor = isDarkMode ? '#4b5563' : '#e5e7eb';
+                
+                userChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: userLabels,
+                        datasets: [
+                            {
+                                label: 'Saldo',
+                                data: balanceData,
+                                backgroundColor: 'rgba(79, 70, 229, 0.7)',
+                                borderColor: 'rgba(79, 70, 229, 1)',
+                                borderWidth: 1
+                            },
+                            {
+                                label: 'Target',
+                                data: targetData,
+                                backgroundColor: 'rgba(245, 158, 11, 0.7)',
+                                borderColor: 'rgba(245, 158, 11, 1)',
+                                borderWidth: 1
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    color: textColor,
+                                    callback: function(value) {
+                                        return 'Rp ' + value.toLocaleString('id-ID');
+                                    }
+                                },
+                                grid: {
+                                    color: gridColor
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: textColor
+                                },
+                                grid: {
+                                    color: gridColor
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: textColor
+                                }
+                            },
+                            title: {
+                                display: true,
+                                text: 'Perbandingan Saldo dan Target Pengguna (Top 10)',
+                                color: textColor,
+                                font: {
+                                    size: 16
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // Update Chart Theme
+            function updateChartTheme() {
+                if (userChart) {
+                    const isDarkMode = document.body.classList.contains('dark-mode');
+                    const textColor = isDarkMode ? '#f3f4f6' : '#1f2937';
+                    const gridColor = isDarkMode ? '#4b5563' : '#e5e7eb';
+                    
+                    userChart.options.scales.y.ticks.color = textColor;
+                    userChart.options.scales.y.grid.color = gridColor;
+                    userChart.options.scales.x.ticks.color = textColor;
+                    userChart.options.scales.x.grid.color = gridColor;
+                    userChart.options.plugins.legend.labels.color = textColor;
+                    userChart.options.plugins.title.color = textColor;
+                    
+                    userChart.update();
+                }
+            }
+            
+            // View User Details
+            function viewUserDetails(accountId) {
+                const user = allUsersData[accountId];
+                if (!user) return;
+                
+                currentUser = user;
+                
+                // Populate modal
+                modalAccountId.textContent = user.accountId;
+                modalUsername.textContent = user.username;
+                modalEmail.textContent = user.email || 'Tidak tersedia';
+                modalJoinDate.textContent = formatDate(user.joinDate);
+                modalBalance.textContent = formatCurrency(user.balance);
+                modalTarget.textContent = formatCurrency(user.target);
+                
+                // Tampilkan pengaturan
+                document.getElementById('modalAppNotifications').textContent = 
+                    user.settings?.appNotifications ? 'Aktif' : 'Tidak Aktif';
+                document.getElementById('modalEmailNotifications').textContent = 
+                    user.settings?.emailNotifications ? 'Aktif' : 'Tidak Aktif';
+                document.getElementById('modalPinEnabled').textContent = 
+                    user.settings?.pinEnabled ? 'Aktif' : 'Tidak Aktif';
+                document.getElementById('modalBiometricEnabled').textContent = 
+                    user.settings?.biometricEnabled ? 'Aktif' : 'Tidak Aktif';
+                
+                const progress = user.target > 0 ? Math.min(100, (user.balance / user.target) * 100) : 0;
+                modalProgressBar.style.width = `${progress}%`;
+                modalProgressText.textContent = `${progress.toFixed(1)}%`;
+                
+                // Calculate transaction statistics
+                let totalTransactions = 0;
+                let totalIncome = 0;
+                let totalExpense = 0;
+                
+                if (user.transactions && user.transactions.length > 0) {
+                    totalTransactions = user.transactions.length;
+                    
+                    user.transactions.forEach(transaction => {
+                        if (transaction.type === 'add') {
+                            totalIncome += transaction.amount;
+                        } else {
+                            totalExpense += transaction.amount;
+                        }
+                    });
+                }
+                
+                document.getElementById('modalTotalTransactions').textContent = totalTransactions;
+                document.getElementById('modalTotalIncome').textContent = formatCurrency(totalIncome);
+                document.getElementById('modalTotalExpense').textContent = formatCurrency(totalExpense);
+                
+                const avgTransaction = totalTransactions > 0 ? (totalIncome + totalExpense) / totalTransactions : 0;
+                document.getElementById('modalAvgTransaction').textContent = formatCurrency(avgTransaction);
+                
+                // Reset tabs
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                document.querySelector('.tab[data-tab="profile"]').classList.add('active');
+                document.getElementById('profile-tab').classList.add('active');
+                
+                // Show modal
+                userModal.style.display = 'flex';
+            }
+            
+            // Load User Transactions
+            function loadUserTransactions(user) {
+                const transactionsList = document.getElementById('transactionsList');
+                transactionsList.innerHTML = '';
+                
+                if (!user.transactions || user.transactions.length === 0) {
+                    transactionsList.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-exchange-alt"></i>
+                            <p>Belum ada transaksi</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // Sort transactions by date (newest first)
+                const sortedTransactions = [...user.transactions].sort((a, b) => 
+                    new Date(b.date) - new Date(a.date)
+                );
+                
+                sortedTransactions.forEach(transaction => {
+                    const transactionItem = document.createElement('div');
+                    transactionItem.className = 'transaction-item';
+                    
+                    const typeClass = transaction.type === 'add' ? 'deposit' : 'withdraw';
+                    const typeIcon = transaction.type === 'add' ? 'fa-arrow-down' : 'fa-arrow-up';
+                    const typeText = transaction.type === 'add' ? 'Setoran' : 'Penarikan';
+                    
+                    transactionItem.innerHTML = `
+                        <div>
+                            <div class="transaction-type ${typeClass}">
+                                <i class="fas ${typeIcon}"></i> ${typeText}
+                            </div>
+                            <div>${transaction.description}</div>
+                            <div class="transaction-date">${formatDate(transaction.date)}</div>
+                        </div>
+                        <div class="transaction-type ${typeClass}">
+                            ${formatCurrency(transaction.amount)}
+                        </div>
+                    `;
+                    
+                    transactionsList.appendChild(transactionItem);
+                });
+            }
+            
+            // Load User Emergency Requests
+            function loadUserEmergencyRequests(user) {
+                const emergencyList = document.getElementById('emergencyList');
+                emergencyList.innerHTML = '';
+                
+                if (!user.emergencyRequests || user.emergencyRequests.length === 0) {
+                    emergencyList.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <p>Belum ada permintaan darurat</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // Sort emergency requests by date (newest first)
+                const sortedRequests = [...user.emergencyRequests].sort((a, b) => 
+                    new Date(b.date) - new Date(a.date)
+                );
+                
+                sortedRequests.forEach(request => {
+                    const requestItem = document.createElement('div');
+                    requestItem.className = 'transaction-item';
+                    
+                    let statusBadge = '';
+                    if (request.status === 'pending') {
+                        statusBadge = '<span class="badge badge-warning">Menunggu</span>';
+                    } else if (request.status === 'approved') {
+                        statusBadge = '<span class="badge badge-success">Disetujui</span>';
+                    } else if (request.status === 'rejected') {
+                        statusBadge = '<span class="badge badge-danger">Ditolak</span>';
+                    }
+                    
+                    requestItem.innerHTML = `
+                        <div>
+                            <div>ID: ${request.id}</div>
+                            <div>${request.reason}</div>
+                            <div class="transaction-date">${formatDate(request.date)}</div>
+                        </div>
+                        <div>
+                            <div>${formatCurrency(request.amount)}</div>
+                            <div style="margin-top: 5px;">${statusBadge}</div>
+                        </div>
+                    `;
+                    
+                    emergencyList.appendChild(requestItem);
+                });
+            }
+            
+            // Load User Targets
+            function loadUserTargets(user) {
+                const targetsList = document.getElementById('targetsList');
+                targetsList.innerHTML = '';
+                
+                if (!user.targets || user.targets.length === 0) {
+                    targetsList.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-bullseye"></i>
+                            <p>Belum ada target tabungan</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                user.targets.forEach(target => {
+                    const targetItem = document.createElement('div');
+                    targetItem.className = 'transaction-item';
+                    
+                    const progress = target.amount > 0 ? Math.min(100, (target.currentAmount / target.amount) * 100) : 0;
+                    
+                    targetItem.innerHTML = `
+                        <div>
+                            <div>${target.name}</div>
+                            <div class="transaction-date">${formatDate(target.targetDate)}</div>
+                        </div>
+                        <div>
+                            <div>${formatCurrency(target.currentAmount)} / ${formatCurrency(target.amount)}</div>
+                            <div class="progress-container">
+                                <div class="progress-bar-small">
+                                    <div class="progress-small" style="width: ${progress}%"></div>
+                                </div>
+                                <span>${progress.toFixed(1)}%</span>
+                            </div>
+                        </div>
+                    `;
+                    
+                    targetsList.appendChild(targetItem);
+                });
+            }
+            
+            // Load User Notifications
+            function loadUserNotifications(user) {
+                const notificationsList = document.getElementById('notificationsList');
+                notificationsList.innerHTML = '';
+                
+                if (!user.notifications || user.notifications.length === 0) {
+                    notificationsList.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-bell-slash"></i>
+                            <p>Belum ada notifikasi</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // Sort notifications by date (newest first)
+                const sortedNotifications = [...user.notifications].sort((a, b) => 
+                    new Date(b.date) - new Date(a.date)
+                );
+                
+                sortedNotifications.forEach(notification => {
+                    const notificationItem = document.createElement('div');
+                    notificationItem.className = `transaction-item ${notification.read ? '' : 'unread'}`;
+                    
+                    let iconClass = 'fas fa-info-circle';
+                    if (notification.type === 'success') {
+                        iconClass = 'fas fa-check-circle';
+                    } else if (notification.type === 'error') {
+                        iconClass = 'fas fa-exclamation-circle';
+                    } else if (notification.type === 'warning') {
+                        iconClass = 'fas fa-exclamation-triangle';
+                    }
+                    
+                    notificationItem.innerHTML = `
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <i class="${iconClass}"></i>
+                                <strong>${notification.title}</strong>
+                                ${!notification.read ? '<span class="badge badge-success">Baru</span>' : ''}
+                            </div>
+                            <div>${notification.message}</div>
+                            <div class="transaction-date">${formatDate(notification.date)}</div>
+                        </div>
+                    `;
+                    
+                    notificationsList.appendChild(notificationItem);
+                });
+            }
+            
+            // Load User Settings
+            function loadUserSettings(user) {
+                const remindersList = document.getElementById('modalRemindersList');
+                remindersList.innerHTML = '';
+                
+                if (!user.reminders || user.reminders.length === 0) {
+                    remindersList.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-clock"></i>
+                            <p>Belum ada pengingat</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                user.reminders.forEach(reminder => {
+                    const reminderItem = document.createElement('div');
+                    reminderItem.className = 'transaction-item';
+                    
+                    let frequencyText = 'Harian';
+                    if (reminder.frequency === 'weekly') {
+                        frequencyText = 'Mingguan';
+                    } else if (reminder.frequency === 'monthly') {
+                        frequencyText = 'Bulanan';
+                    }
+                    
+                    reminderItem.innerHTML = `
+                        <div>
+                            <div>${reminder.name}</div>
+                            <div class="transaction-date">${reminder.time} - ${frequencyText}</div>
+                        </div>
+                        <div>
+                            <div>${formatCurrency(reminder.amount)}</div>
+                            <div style="margin-top: 5px;">
+                                <span class="badge ${reminder.active ? 'badge-success' : 'badge-danger'}">
+                                    ${reminder.active ? 'Aktif' : 'Nonaktif'}
+                                </span>
+                            </div>
+                        </div>
+                    `;
+                    
+                    remindersList.appendChild(reminderItem);
+                });
+            }
+            
+            // Process Transfer Request
+            function processTransferRequest(accountId, requestId) {
+                // Find the transfer request
+                const user = allUsersData[accountId];
+                if (!user) return;
+                
+                const request = user.transferRequests.find(req => req.id === requestId);
+                if (!request) return;
+                
+                // Set current transfer request
+                currentTransferRequest = {
+                    accountId,
+                    requestId
+                };
+                
+                // Populate modal
+                modalTransferId.textContent = request.id;
+                modalTransferAccountId.textContent = accountId;
+                modalTransferUsername.textContent = user.username;
+                modalTransferAmount.textContent = formatCurrency(request.amount);
+                modalTransferNote.textContent = request.note;
+                modalTransferDate.textContent = formatDate(request.date);
+                modalTransferStatus.innerHTML = request.status === 'pending' ? 
+                    '<span class="badge badge-warning">Menunggu</span>' : 
+                    request.status === 'approved' ? 
+                    '<span class="badge badge-success">Disetujui</span>' : 
+                    '<span class="badge badge-danger">Ditolak</span>';
+                modalTransferProof.src = request.proof;
+                
+                // Show modal
+                transferModal.style.display = 'flex';
+            }
+            
+            // Approve Transfer Request
+            approveTransferBtn.addEventListener('click', async function() {
+                if (!currentTransferRequest) return;
+                
+                showLoading();
+                
+                try {
+                    const response = await fetch('/api/approve-transfer', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            accountId: currentTransferRequest.accountId,
+                            requestId: currentTransferRequest.requestId
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        showNotification('Permintaan transfer telah disetujui', 'success');
+                        transferModal.style.display = 'none';
+                        loadAllUsers(); // Refresh data
+                    } else {
+                        showNotification('Gagal menyetujui permintaan transfer', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error approving transfer request:', error);
+                    showNotification('Terjadi kesalahan saat menyetujui permintaan', 'error');
+                } finally {
+                    hideLoading();
+                }
+            });
+            
+            // Reject Transfer Request
+            rejectTransferBtn.addEventListener('click', async function() {
+                if (!currentTransferRequest) return;
+                
+                showLoading();
+                
+                try {
+                    const response = await fetch('/api/reject-transfer', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            accountId: currentTransferRequest.accountId,
+                            requestId: currentTransferRequest.requestId
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        showNotification('Permintaan transfer telah ditolak', 'warning');
+                        transferModal.style.display = 'none';
+                        loadAllUsers(); // Refresh data
+                    } else {
+                        showNotification('Gagal menolak permintaan transfer', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error rejecting transfer request:', error);
+                    showNotification('Terjadi kesalahan saat menolak permintaan', 'error');
+                } finally {
+                    hideLoading();
+                }
+            });
+            
+            // Process Emergency Request
+            function processEmergencyRequest(accountId, requestId) {
+                // Find the emergency request
+                const user = allUsersData[accountId];
+                if (!user) return;
+                
+                const request = user.emergencyRequests.find(req => req.id === requestId);
+                if (!request) return;
+                
+                // Set current emergency request
+                currentEmergencyRequest = {
+                    accountId,
+                    requestId
+                };
+                
+                // Populate modal
+                modalRequestId.textContent = request.id;
+                modalEmergencyAccountId.textContent = accountId;
+                modalEmergencyUsername.textContent = user.username;
+                modalEmergencyAmount.textContent = formatCurrency(request.amount);
+                modalEmergencyReason.textContent = request.reason;
+                modalEmergencyDate.textContent = formatDate(request.date);
+                modalEmergencyStatus.innerHTML = request.status === 'pending' ? 
+                    '<span class="badge badge-warning">Menunggu</span>' : 
+                    request.status === 'approved' ? 
+                    '<span class="badge badge-success">Disetujui</span>' : 
+                    '<span class="badge badge-danger">Ditolak</span>';
+                
+                // Show modal
+                emergencyModal.style.display = 'flex';
+            }
+            
+            // Approve Emergency Request
+            approveEmergencyBtn.addEventListener('click', async function() {
+                if (!currentEmergencyRequest) return;
+                
+                showLoading();
+                
+                try {
+                    const response = await fetch('/api/approve-emergency', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            accountId: currentEmergencyRequest.accountId,
+                            requestId: currentEmergencyRequest.requestId
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        showNotification('Permintaan darurat telah disetujui dan dana telah ditarik', 'success');
+                        emergencyModal.style.display = 'none';
+                        loadAllUsers(); // Refresh data
+                    } else {
+                        showNotification('Gagal menyetujui permintaan darurat', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error approving emergency request:', error);
+                    showNotification('Terjadi kesalahan saat menyetujui permintaan', 'error');
+                } finally {
+                    hideLoading();
+                }
+            });
+            
+            // Reject Emergency Request
+            rejectEmergencyBtn.addEventListener('click', async function() {
+                if (!currentEmergencyRequest) return;
+                
+                showLoading();
+                
+                try {
+                    const response = await fetch('/api/reject-emergency', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            accountId: currentEmergencyRequest.accountId,
+                            requestId: currentEmergencyRequest.requestId
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        showNotification('Permintaan darurat telah ditolak', 'warning');
+                        emergencyModal.style.display = 'none';
+                        loadAllUsers(); // Refresh data
+                    } else {
+                        showNotification('Gagal menolak permintaan darurat', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error rejecting emergency request:', error);
+                    showNotification('Terjadi kesalahan saat menolak permintaan', 'error');
+                } finally {
+                    hideLoading();
+                }
+            });
+            
+            // Edit User
+            editUserBtn.addEventListener('click', function() {
+                if (!currentUser) return;
+                
+                // Isi form dengan data pengguna saat ini
+                editAccountId.value = currentUser.accountId;
+                editUsername.value = currentUser.username;
+                editEmail.value = currentUser.email || '';
+                editPhone.value = currentUser.phone || '';
+                editBalance.value = currentUser.balance || 0;
+                editTarget.value = currentUser.target || 0;
+                
+                // Tutup modal detail dan buka modal edit
+                userModal.style.display = 'none';
+                editUserModal.style.display = 'flex';
+            });
+            
+            // Simpan perubahan data pengguna
+            saveUserBtn.addEventListener('click', async function() {
+                if (!currentUser) return;
+                
+                // Validasi input
+                if (!editUsername.value.trim()) {
+                    showNotification('Nama pengguna harus diisi', 'error');
+                    return;
+                }
+                
+                showLoading();
+                
+                try {
+                    // Siapkan data pengguna yang diperbarui
+                    const updatedUser = {
+                        ...currentUser,
+                        username: editUsername.value.trim(),
+                        email: editEmail.value.trim(),
+                        phone: editPhone.value.trim(),
+                        balance: parseFloat(editBalance.value) || 0,
+                        target: parseFloat(editTarget.value) || 0
+                    };
+                    
+                    // Kirim data ke server
+                    const response = await fetch('/api/update-user', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(updatedUser)
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        // Perbarui data lokal
+                        allUsersData[updatedUser.accountId] = updatedUser;
+                        currentUser = updatedUser;
+                        
+                        // Tutup modal edit
+                        editUserModal.style.display = 'none';
+                        
+                        // Tampilkan notifikasi sukses
+                        showNotification('Data pengguna berhasil diperbarui', 'success');
+                        
+                        // Refresh tampilan
+                        loadAllUsers();
+                    } else {
+                        showNotification(data.message || 'Gagal memperbarui data pengguna', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error updating user data:', error);
+                    showNotification('Terjadi kesalahan saat memperbarui data', 'error');
+                } finally {
+                    hideLoading();
+                }
+            });
+            
+            // Batal edit pengguna
+            cancelEditUserBtn.addEventListener('click', function() {
+                editUserModal.style.display = 'none';
+                userModal.style.display = 'flex';
+            });
+            
+            // Delete User (placeholder)
+            deleteUserBtn.addEventListener('click', function() {
+                if (!currentUser) return;
+                showNotification(`Fitur hapus pengguna untuk ${currentUser.username} akan segera hadir`, 'warning');
+            });
+            
+            // Close modals
+            closeUserModal.addEventListener('click', function() {
+                userModal.style.display = 'none';
+            });
+            
+            closeEditUserModal.addEventListener('click', function() {
+                editUserModal.style.display = 'none';
+            });
+            
+            closeTransferModal.addEventListener('click', function() {
+                transferModal.style.display = 'none';
+            });
+            
+            closeEmergencyModal.addEventListener('click', function() {
+                emergencyModal.style.display = 'none';
+            });
+            
+            // Notification modal functionality
+            notificationBtn.addEventListener('click', function() {
+                // Populate account list
+                const select = document.getElementById('notificationRecipient');
+                select.innerHTML = '<option value="all">Semua Pengguna</option>';
+                
+                for (const accountId in allUsersData) {
+                    const user = allUsersData[accountId];
+                    const option = document.createElement('option');
+                    option.value = accountId;
+                    option.textContent = `${user.username} (${accountId})`;
+                    select.appendChild(option);
+                }
+                
+                // Reset form
+                document.getElementById('notificationType').value = 'info';
+                document.getElementById('notificationMessage').value = '';
+                
+                // Show modal
+                notificationModal.style.display = 'flex';
+            });
+            
+            closeNotificationModal.addEventListener('click', function() {
+                notificationModal.style.display = 'none';
+            });
+            
+            sendNotificationBtn.addEventListener('click', async function() {
+                const recipient = document.getElementById('notificationRecipient').value;
+                const type = document.getElementById('notificationType').value;
+                const message = document.getElementById('notificationMessage').value.trim();
+                
+                if (!message) {
+                    showNotification('Pesan notifikasi harus diisi', 'error');
+                    return;
+                }
+                
+                showLoading();
+                
+                try {
+                    const response = await fetch('/api/send-notification', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            accountId: recipient === 'all' ? null : recipient,
+                            message,
+                            type,
+                            toAll: recipient === 'all'
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        // Close modal
+                        notificationModal.style.display = 'none';
+                        
+                        showNotification('Notifikasi berhasil dikirim', 'success');
+                    } else {
+                        showNotification(data.message || 'Gagal mengirim notifikasi', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error sending notification:', error);
+                    showNotification('Terjadi kesalahan saat mengirim notifikasi', 'error');
+                } finally {
+                    hideLoading();
+                }
+            });
+            
+            // Recovery modal functionality
+            adminRecoveryBtn.addEventListener('click', function() {
+                // Populate account list
+                const select = document.getElementById('recoveryAccountIdSelect');
+                select.innerHTML = '<option value="">-- Pilih Akun --</option>';
+                
+                for (const accountId in allUsersData) {
+                    const user = allUsersData[accountId];
+                    const option = document.createElement('option');
+                    option.value = accountId;
+                    option.textContent = `${user.username} (${accountId})`;
+                    select.appendChild(option);
+                }
+                
+                // Reset code display
+                document.getElementById('recoveryCodeDisplay').textContent = '-----';
+                
+                // Show modal
+                adminRecoveryModal.style.display = 'flex';
+            });
+            
+            closeAdminRecoveryModal.addEventListener('click', function() {
+                adminRecoveryModal.style.display = 'none';
+            });
+            
+            generateRecoveryCodeBtn.addEventListener('click', async function() {
+                const accountId = document.getElementById('recoveryAccountIdSelect').value;
+                
+                if (!accountId) {
+                    showNotification('Pilih akun terlebih dahulu', 'error');
+                    return;
+                }
+                
+                showLoading();
+                
+                try {
+                    const response = await fetch('/api/generate-recovery-code', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            accountId
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        // Display recovery code
+                        document.getElementById('recoveryCodeDisplay').textContent = data.recoveryCode;
+                        
+                        showNotification('Kode pengembalian berhasil dibuat', 'success');
+                    } else {
+                        showNotification(data.message || 'Gagal membuat kode pengembalian', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error generating recovery code:', error);
+                    showNotification('Terjadi kesalahan saat membuat kode pengembalian', 'error');
+                } finally {
+                    hideLoading();
+                }
+            });
+            
+            // Refresh Button
+            refreshBtn.addEventListener('click', function() {
+                // Add rotation animation
+                this.style.transform = 'rotate(360deg)';
+                this.style.transition = 'transform 0.5s ease';
+                
+                setTimeout(() => {
+                    this.style.transform = 'rotate(0deg)';
+                }, 500);
+                
+                // Load data
+                loadAllUsers();
+            });
+            
+            // Search and Filter Users
+            userSearch.addEventListener('input', function() {
+                updateUsersTable(allUsersData);
+            });
+            
+            userFilter.addEventListener('change', function() {
+                updateUsersTable(allUsersData);
+            });
+            
+            // Close modal when clicking outside
+            window.addEventListener('click', function(e) {
+                if (e.target === userModal) {
+                    userModal.style.display = 'none';
+                }
+                if (e.target === editUserModal) {
+                    editUserModal.style.display = 'none';
+                }
+                if (e.target === transferModal) {
+                    transferModal.style.display = 'none';
+                }
+                if (e.target === emergencyModal) {
+                    emergencyModal.style.display = 'none';
+                }
+                if (e.target === notificationModal) {
+                    notificationModal.style.display = 'none';
+                }
+                if (e.target === adminRecoveryModal) {
+                    adminRecoveryModal.style.display = 'none';
+                }
+            });
+            
+            loadAllUsers();
+            setInterval(loadAllUsers, 30000);
+        });
+    </script>
+</body>
+</html>

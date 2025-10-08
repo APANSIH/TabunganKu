@@ -1,0 +1,4098 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TabunganKu - Sistem Tabungan dengan Target</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --accent: #ec4899;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --dark-bg: #1a1a1a;
+            --card-bg: #252525;
+            --card-hover: #333333;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border-color: #333333;
+            --white: #ffffff;
+            --light: #f8fafc;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 80px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 15px;
+            width: 100%;
+        }
+        
+        header {
+            background-color: var(--card-bg);
+            backdrop-filter: blur(10px);
+            color: var(--white);
+            padding: 20px 15px;
+            border-radius: 0 0 15px 15px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .logo i {
+            font-size: 1.3rem;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            overflow: hidden;
+            position: relative;
+            border: 2px solid transparent;
+            background-image: linear-gradient(var(--card-bg), var(--card-bg)), 
+                              linear-gradient(120deg, var(--primary), var(--secondary));
+            background-origin: border-box;
+            background-clip: content-box, border-box;
+        }
+        
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .balance-card {
+            border: 1px solid var(--primary);
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1));
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .balance-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.2) 0%, transparent 70%);
+            z-index: 0;
+        }
+        
+        .balance-title {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .balance-amount {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--primary);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .target-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            position: relative;
+            z-index: 1;
+            font-size: 0.85rem;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background-color: rgba(51, 65, 85, 0.5);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255, 255, 255, 0.3),
+                transparent
+            );
+            transform: translateX(-100%);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            100% {
+                transform: translateX(100%);
+            }
+        }
+        
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+            z-index: -1;
+        }
+        
+        .btn:hover::before {
+            transform: translateY(0);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: var(--white);
+            box-shadow: 0 4px 6px rgba(99, 102, 241, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(99, 102, 241, 0.4);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger), #c53030);
+            color: var(--white);
+            box-shadow: 0 4px 6px rgba(239, 68, 68, 0.3);
+        }
+        
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(239, 68, 68, 0.4);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), #059669);
+            color: var(--white);
+            box-shadow: 0 4px 6px rgba(16, 185, 129, 0.3);
+        }
+        
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(16, 185, 129, 0.4);
+        }
+        
+        .btn-info {
+            background: linear-gradient(135deg, var(--info), #2563eb);
+            color: var(--white);
+            box-shadow: 0 4px 6px rgba(59, 130, 246, 0.3);
+        }
+        
+        .btn-info:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(59, 130, 246, 0.4);
+        }
+        
+        .transaction-history {
+            margin-top: 20px;
+        }
+        
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-primary);
+        }
+        
+        .section-title i {
+            color: var(--primary);
+        }
+        
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+            transition: background-color 0.2s ease;
+        }
+        
+        .transaction-item:hover {
+            background-color: rgba(99, 102, 241, 0.05);
+            margin: 0 -8px;
+            padding-left: 8px;
+            padding-right: 8px;
+            border-radius: 6px;
+        }
+        
+        .transaction-details {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .transaction-type {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+        
+        .transaction-date {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+        
+        .transaction-amount {
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+        
+        .income {
+            color: var(--success);
+        }
+        
+        .expense {
+            color: var(--danger);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(26, 26, 26, 0.9);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            width: 90%;
+            max-width: 400px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-lg);
+            animation: modalFadeIn 0.3s ease;
+        }
+        
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .modal-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: color 0.3s ease, transform 0.2s ease;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .close-btn:hover {
+            color: var(--text-primary);
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: rotate(90deg);
+        }
+        
+        .form-group {
+            margin-bottom: 12px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+        
+        .form-input, .form-textarea, .form-select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            background-color: rgba(26, 26, 26, 0.5);
+            color: var(--text-primary);
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .form-input:focus, .form-textarea:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+        
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--card-bg);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0;
+            z-index: 100;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.7rem;
+            transition: color 0.3s ease;
+            padding: 3px 6px;
+            border-radius: 6px;
+        }
+        
+        .nav-item.active {
+            color: var(--primary);
+        }
+        
+        .nav-item i {
+            font-size: 1rem;
+        }
+        
+        .profile-section, .stats-section, .targets-section, .settings-section {
+            display: none;
+        }
+        
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+        
+        .profile-avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            overflow: hidden;
+            position: relative;
+            border: 3px solid transparent;
+            background-image: linear-gradient(var(--card-bg), var(--card-bg)), 
+                              linear-gradient(120deg, var(--primary), var(--secondary));
+            background-origin: border-box;
+            background-clip: content-box, border-box;
+        }
+        
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .profile-info h2 {
+            margin-bottom: 4px;
+            color: var(--text-primary);
+            font-size: 1.2rem;
+        }
+        
+        .profile-info p {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 30px 15px;
+            color: var(--text-secondary);
+        }
+        
+        .empty-state i {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+            color: var(--text-secondary);
+            opacity: 0.5;
+        }
+        
+        .empty-state p {
+            font-size: 0.9rem;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background-color: var(--card-bg);
+            padding: 12px 15px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 1001;
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-lg);
+            max-width: 280px;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.success {
+            border-left: 4px solid var(--success);
+        }
+        
+        .notification.error {
+            border-left: 4px solid var(--danger);
+        }
+        
+        .notification.warning {
+            border-left: 4px solid var(--warning);
+        }
+        
+        .notification.info {
+            border-left: 4px solid var(--info);
+        }
+        
+        .admin-link {
+            position: fixed;
+            bottom: 70px;
+            right: 15px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--danger), #c53030);
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 99;
+            text-decoration: none;
+            font-size: 1.1rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: var(--shadow);
+        }
+        
+        .admin-link:hover {
+            transform: scale(1.1);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .emergency-requests {
+            margin-top: 20px;
+        }
+        
+        .emergency-request-item {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-left: 4px solid var(--warning);
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .emergency-request-item:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+        
+        .emergency-request-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .emergency-request-amount {
+            font-weight: 700;
+            color: var(--danger);
+            font-size: 0.9rem;
+        }
+        
+        .emergency-request-date {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+        
+        .emergency-request-status {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        
+        .status-pending {
+            background-color: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+        
+        .status-approved {
+            background-color: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+        
+        .status-rejected {
+            background-color: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+        
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+        
+        .file-input {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .file-input-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px;
+            background-color: rgba(26, 26, 26, 0.5);
+            border: 1px dashed var(--primary);
+            border-radius: 6px;
+            color: var(--primary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+        
+        .file-input-label:hover {
+            background-color: rgba(99, 102, 241, 0.1);
+        }
+        
+        .avatar-edit-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .avatar-edit-overlay:hover {
+            opacity: 1;
+        }
+        
+        .avatar-edit-overlay i {
+            color: var(--white);
+            font-size: 1.3rem;
+        }
+        
+        /* Stats Section Styles */
+        .stats-summary {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .stat-card {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .stat-title {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+        
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .chart-container {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            position: relative;
+            height: 250px;
+            width: 100%;
+        }
+        
+        .chart-wrapper {
+            position: relative;
+            height: 100%;
+            width: 100%;
+        }
+        
+        /* Targets Section Styles */
+        .targets-list {
+            margin-bottom: 15px;
+        }
+        
+        .target-item {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s ease;
+        }
+        
+        .target-item:hover {
+            transform: translateY(-2px);
+        }
+        
+        .target-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .target-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+        
+        .target-amount {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 0.9rem;
+        }
+        
+        .target-progress {
+            margin-bottom: 8px;
+        }
+        
+        .target-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .btn-small {
+            padding: 6px 10px;
+            font-size: 0.75rem;
+        }
+        
+        /* Settings Section Styles */
+        .settings-group {
+            margin-bottom: 20px;
+        }
+        
+        .settings-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .settings-title i {
+            color: var(--primary);
+        }
+        
+        .settings-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .settings-item:last-child {
+            border-bottom: none;
+        }
+        
+        .settings-label {
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+        
+        .settings-description {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 22px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--border-color);
+            transition: .4s;
+            border-radius: 22px;
+        }
+        
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .toggle-slider {
+            background-color: var(--primary);
+        }
+        
+        input:checked + .toggle-slider:before {
+            transform: translateX(22px);
+        }
+        
+        /* Notifications Section Styles */
+        .notification-list {
+            margin-top: 12px;
+        }
+        
+        .notification-item {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-left: 4px solid var(--info);
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .notification-item:hover {
+            transform: translateY(-2px);
+        }
+        
+        .notification-item.unread {
+            border-left-color: var(--primary);
+            background-color: rgba(99, 102, 241, 0.05);
+        }
+        
+        .notification-item.unread::after {
+            content: '';
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 8px;
+            height: 8px;
+            background-color: var(--primary);
+            border-radius: 50%;
+        }
+        
+        .notification-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+        
+        .notification-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+        
+        .notification-time {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+        
+        .notification-message {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+        
+        /* Calculator Section Styles */
+        .calculator-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+        }
+        
+        .calculator-result {
+            margin-top: 15px;
+            padding: 12px;
+            background-color: rgba(99, 102, 241, 0.1);
+            border-radius: 10px;
+            border: 1px solid var(--primary);
+        }
+        
+        .calculator-result-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .calculator-result-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        /* Reminder Section Styles */
+        .reminder-item {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .reminder-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .reminder-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+        
+        .reminder-frequency {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            background-color: rgba(99, 102, 241, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        
+        .reminder-amount {
+            font-weight: 700;
+            color: var(--success);
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .reminder-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        /* Loading Spinner */
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            border-top: 3px solid var(--primary);
+            width: 25px;
+            height: 25px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Animations for notifications */
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .success-notification {
+            animation: slideDown 0.5s ease, pulse 1s ease 1;
+        }
+
+        .balance-update {
+            animation: pulse 0.5s ease;
+        }
+        
+        /* Welcome Modal Styles */
+        .welcome-modal {
+            display: flex;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .welcome-content {
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            padding: 40px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        
+        .welcome-content h2 {
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+        
+        .welcome-content p {
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        .welcome-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        /* Profile Completion Modal Styles */
+        .profile-completion {
+            background-color: rgba(99, 102, 241, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .profile-completion h3 {
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+        
+        /* Recovery Modal Styles */
+        .recovery-modal {
+            display: flex;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .recovery-content {
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            padding: 40px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        
+        .recovery-content h2 {
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+        
+        .recovery-content p {
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        .recovery-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        /* Loading Overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        
+        .loading-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .loading-content {
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            box-shadow: var(--shadow-lg);
+        }
+        
+        /* Responsive Styles */
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+            
+            header {
+                padding: 15px 10px;
+            }
+            
+            .card {
+                padding: 12px;
+            }
+            
+            .balance-amount {
+                font-size: 1.5rem;
+            }
+            
+            .action-buttons {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+            
+            .stats-summary {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+            
+            .chart-container {
+                height: 200px;
+            }
+            
+            .nav-item {
+                font-size: 0.65rem;
+                padding: 2px 4px;
+            }
+            
+            .nav-item i {
+                font-size: 0.9rem;
+            }
+            
+            .modal-content {
+                padding: 15px;
+            }
+            
+            .btn {
+                padding: 10px;
+                font-size: 0.85rem;
+            }
+            
+            .form-input, .form-textarea, .form-select {
+                padding: 8px;
+                font-size: 0.85rem;
+            }
+        }
+        
+        @media (min-width: 481px) and (max-width: 767px) {
+            .stats-summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .chart-container {
+                height: 230px;
+            }
+        }
+        
+        @media (min-width: 768px) {
+            .container {
+                max-width: 768px;
+            }
+            
+            .stats-summary {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .chart-container {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Welcome Modal -->
+    <div class="welcome-modal" id="welcomeModal">
+        <div class="welcome-content">
+            <h2>Selamat Datang di TabunganKu</h2>
+            <p>Sebelum menggunakan aplikasi ini, harap setujui syarat dan ketentuan yang berlaku. Dengan menggunakan aplikasi ini, Anda menyetujui bahwa data Anda akan disimpan dan diproses sesuai dengan kebijakan privasi kami.</p>
+            <div class="form-group">
+                <label class="form-label">
+                    <input type="checkbox" id="agreeTerms"> Saya menyetujui syarat dan ketentuan
+                </label>
+            </div>
+            <div class="welcome-actions">
+                <button class="btn btn-danger" id="disagreeBtn">Tidak Setuju</button>
+                <button class="btn btn-primary" id="agreeBtn" disabled>Setuju</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Completion Modal -->
+    <div class="modal" id="profileCompletionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Lengkapi Profil Anda</h3>
+            </div>
+            
+            <div class="profile-completion">
+                <h3><i class="fas fa-user-circle"></i> Profil Belum Lengkap</h3>
+                <p>Untuk pengalaman terbaik, harap lengkapi profil Anda terlebih dahulu.</p>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="profileUsername">Nama Lengkap</label>
+                <input type="text" class="form-input" id="profileUsername" placeholder="Masukkan nama lengkap">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="profileEmail">Email</label>
+                <input type="email" class="form-input" id="profileEmail" placeholder="Masukkan email">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="profilePhone">Nomor HP (Terhubung dengan Dana/OVO)</label>
+                <input type="tel" class="form-input" id="profilePhone" placeholder="Masukkan nomor HP">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="profileBirthdate">Tanggal Lahir</label>
+                <input type="date" class="form-input" id="profileBirthdate">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="profileTarget">Target Tabungan</label>
+                <input type="number" class="form-input" id="profileTarget" placeholder="Masukkan target tabungan">
+            </div>
+            
+            <div class="modal-actions">
+                <button class="btn btn-primary" id="saveProfileCompletionBtn">Simpan Profil</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recovery Modal -->
+    <div class="modal" id="recoveryModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Pengembalian Akun</h3>
+                <button class="close-btn" id="closeRecoveryModal">&times;</button>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="recoveryAccountId">ID Akun</label>
+                <input type="text" class="form-input" id="recoveryAccountId" placeholder="Masukkan ID akun Anda">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="recoveryCode">Kode Pengembalian</label>
+                <input type="text" class="form-input" id="recoveryCode" placeholder="Masukkan kode 5 digit" maxlength="5">
+            </div>
+            
+            <button class="btn btn-primary" id="recoverAccountBtn" style="width: 100%;">
+                <i class="fas fa-key"></i> Pulihkan Akun
+            </button>
+        </div>
+    </div>
+    
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-piggy-bank"></i>
+                TabunganKu
+            </div>
+            <div class="user-info">
+                <span id="headerUsername">Pengguna</span>
+                <div class="user-avatar" id="headerAvatar">
+                    <span id="headerAvatarText">P</span>
+                    <img id="headerAvatarImg" style="display: none;" alt="Profile">
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <!-- Home Section -->
+        <div id="homeSection" class="section">
+            <div class="card balance-card">
+                <div class="balance-title">Saldo Tabungan</div>
+                <div class="balance-amount" id="balanceAmount">Rp 0</div>
+                
+                <div class="target-info">
+                    <div>Target: <span id="targetAmount">Rp 0</span></div>
+                    <div><span id="progressPercent">0%</span></div>
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress" id="progressBar"></div>
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn btn-primary" id="addMoneyBtn">
+                    <i class="fas fa-plus-circle"></i> Tambah Tabungan
+                </button>
+                <button class="btn btn-danger" id="withdrawBtn">
+                    <i class="fas fa-money-bill-wave"></i> Tarik Uang
+                </button>
+            </div>
+            
+            <div class="emergency-requests">
+                <div class="section-title">
+                    <i class="fas fa-exclamation-triangle"></i> Permintaan Darurat
+                </div>
+                
+                <div id="emergencyRequestsList">
+                    <div class="empty-state">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p>Belum ada permintaan darurat</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="transaction-history">
+                <div class="section-title">
+                    <i class="fas fa-history"></i> Riwayat Transaksi
+                </div>
+                
+                <div id="transactionList">
+                    <div class="empty-state">
+                        <i class="fas fa-receipt"></i>
+                        <p>Belum ada riwayat transaksi</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Stats Section -->
+        <div id="statsSection" class="section stats-section">
+            <div class="section-title">
+                <i class="fas fa-chart-line"></i> Statistik Tabungan
+            </div>
+            
+            <div class="stats-summary">
+                <div class="stat-card">
+                    <div class="stat-title">Total Pemasukan</div>
+                    <div class="stat-value" id="totalIncome">Rp 0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">Total Pengeluaran</div>
+                    <div class="stat-value" id="totalExpense">Rp 0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">Transaksi Bulan Ini</div>
+                    <div class="stat-value" id="monthlyTransactions">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">Rata-rata Tabungan</div>
+                    <div class="stat-value" id="avgSavings">Rp 0</div>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <div class="section-title">
+                    <i class="fas fa-chart-area"></i> Grafik Perkembangan Tabungan
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="savingsChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="calculator-card">
+                <div class="section-title">
+                    <i class="fas fa-calculator"></i> Kalkulator Tabungan
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="calcTarget">Target Tabungan (Rp)</label>
+                    <input type="number" class="form-input" id="calcTarget" placeholder="Masukkan target tabungan">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="calcPeriod">Periode (bulan)</label>
+                    <input type="number" class="form-input" id="calcPeriod" placeholder="Masukkan periode dalam bulan">
+                </div>
+                
+                <button class="btn btn-primary" id="calculateBtn" style="width: 100%;">
+                    <i class="fas fa-calculator"></i> Hitung
+                </button>
+                
+                <div class="calculator-result" id="calculatorResult" style="display: none;">
+                    <div class="calculator-result-title">Anda perlu menabung setiap bulan:</div>
+                    <div class="calculator-result-value" id="monthlyAmount">Rp 0</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Targets Section -->
+        <div id="targetsSection" class="section targets-section">
+            <div class="section-title">
+                <i class="fas fa-bullseye"></i> Target Tabungan
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn btn-primary" id="addTargetBtn">
+                    <i class="fas fa-plus-circle"></i> Tambah Target
+                </button>
+            </div>
+            
+            <div class="targets-list" id="targetsList">
+                <div class="empty-state">
+                    <i class="fas fa-bullseye"></i>
+                    <p>Belum ada target tabungan</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Notifications Section -->
+        <div id="notificationsSection" class="section notifications-section">
+            <div class="section-title">
+                <i class="fas fa-bell"></i> Notifikasi
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn btn-info" id="markAllReadBtn">
+                    <i class="fas fa-check-double"></i> Tandai Semua Dibaca
+                </button>
+            </div>
+            
+            <div class="notification-list" id="notificationList">
+                <div class="empty-state">
+                    <i class="fas fa-bell-slash"></i>
+                    <p>Belum ada notifikasi</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Profile Section -->
+        <div id="profileSection" class="section profile-section">
+            <div class="card">
+                <div class="profile-header">
+                    <div class="profile-avatar" id="profileAvatar">
+                        <span id="profileAvatarText">P</span>
+                        <img id="profileAvatarImg" style="display: none;" alt="Profile">
+                        <div class="avatar-edit-overlay" id="avatarEditOverlay">
+                            <i class="fas fa-camera"></i>
+                        </div>
+                    </div>
+                    <div class="profile-info">
+                        <h2 id="profileUsername">Pengguna</h2>
+                        <p>ID Akun: <span id="profileAccountId"></span></p>
+                        <p>Bergabung: <span id="profileJoinDate"></span></p>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="editUsername">Nama Pengguna</label>
+                    <input type="text" class="form-input" id="editUsername" placeholder="Masukkan nama baru">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="editEmail">Email</label>
+                    <input type="email" class="form-input" id="editEmail" placeholder="Masukkan email Anda">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="editPhone">Nomor HP (Terhubung dengan Dana/OVO)</label>
+                    <input type="tel" class="form-input" id="editPhone" placeholder="Masukkan nomor HP">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="editBirthdate">Tanggal Lahir</label>
+                    <input type="date" class="form-input" id="editBirthdate">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="editTarget">Target Tabungan (Rp)</label>
+                    <input type="number" class="form-input" id="editTarget" placeholder="Masukkan target tabungan">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Foto Profil</label>
+                    <div class="file-input-wrapper">
+                        <input type="file" class="file-input" id="profileImageInput" accept="image/*">
+                        <label for="profileImageInput" class="file-input-label">
+                            <i class="fas fa-upload"></i> Pilih Foto
+                        </label>
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary" id="saveProfileChangesBtn" style="width: 100%;">
+                    <i class="fas fa-save"></i> Simpan Perubahan
+                </button>
+                
+                <button class="btn btn-info" id="recoveryAccountBtn" style="width: 100%; margin-top: 15px;">
+                    <i class="fas fa-life-ring"></i> Pulihkan Akun
+                </button>
+            </div>
+        </div>
+        
+        <!-- Settings Section -->
+        <div id="settingsSection" class="section settings-section">
+            <div class="settings-group">
+                <div class="settings-title">
+                    <i class="fas fa-bell"></i> Notifikasi
+                </div>
+                
+                <div class="settings-item">
+                    <div>
+                        <div class="settings-label">Notifikasi Aplikasi</div>
+                        <div class="settings-description">Menerima notifikasi tentang transaksi dan pengingat</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="appNotificationsToggle" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                
+                <div class="settings-item">
+                    <div>
+                        <div class="settings-label">Notifikasi Email</div>
+                        <div class="settings-description">Menerima laporan tabungan melalui email</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="emailNotificationsToggle">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="settings-group">
+                <div class="settings-title">
+                    <i class="fas fa-lock"></i> Keamanan
+                </div>
+                
+                <div class="settings-item">
+                    <div>
+                        <div class="settings-label">PIN Aplikasi</div>
+                        <div class="settings-description">Aktifkan PIN untuk keamanan tambahan</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="pinToggle">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                
+                <div class="settings-item">
+                    <div>
+                        <div class="settings-label">Biometrik</div>
+                        <div class="settings-description">Gunakan sidik jari atau wajah untuk masuk</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="biometricToggle">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="settings-group">
+                <div class="settings-title">
+                    <i class="fas fa-clock"></i> Pengingat
+                </div>
+                
+                <div class="settings-item">
+                    <button class="btn btn-primary" id="addReminderBtn" style="width: 100%;">
+                        <i class="fas fa-plus-circle"></i> Tambah Pengingat
+                    </button>
+                </div>
+                
+                <div id="remindersList">
+                    <div class="empty-state">
+                        <i class="fas fa-clock"></i>
+                        <p>Belum ada pengingat</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="settings-group">
+                <div class="settings-title">
+                    <i class="fas fa-share-alt"></i> Bagikan
+                </div>
+                
+                <div class="settings-item">
+                    <button class="btn btn-success" id="shareProgressBtn" style="width: 100%;">
+                        <i class="fas fa-share-alt"></i> Bagikan Progress Tabungan
+                    </button>
+                </div>
+            </div>
+            
+            <div class="settings-group">
+                <div class="settings-title">
+                    <i class="fas fa-info-circle"></i> Tentang
+                </div>
+                
+                <div class="settings-item">
+                    <div>
+                        <div class="settings-label">Versi Aplikasi</div>
+                        <div class="settings-description">1.0.0</div>
+                    </div>
+                </div>
+                
+                <div class="settings-item">
+                    <button class="btn btn-info" id="recoveryAccountSettingsBtn" style="width: 100%;">
+                        <i class="fas fa-life-ring"></i> Pulihkan Akun
+                    </button>
+                </div>
+                
+                <div class="settings-item">
+                    <button class="btn btn-danger" id="logoutBtn" style="width: 100%;">
+                        <i class="fas fa-sign-out-alt"></i> Keluar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Money Modal -->
+    <div class="modal" id="addMoneyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Tambah Tabungan</h3>
+                <button class="close-btn" id="closeAddModal">&times;</button>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="addAmount">Jumlah (Rp)</label>
+                <input type="number" class="form-input" id="addAmount" placeholder="Masukkan jumlah">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="addNote">Catatan (Opsional)</label>
+                <input type="text" class="form-input" id="addNote" placeholder="Tambahkan catatan">
+            </div>
+            
+            <button class="btn btn-primary" id="confirmAddBtn" style="width: 100%;">
+                <i class="fas fa-check"></i> Konfirmasi
+            </button>
+        </div>
+    </div>
+    
+    <!-- QR Modal -->
+    <div class="modal" id="qrModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Tambah Tabungan</h3>
+                <button class="close-btn" id="closeQrModal">&times;</button>
+            </div>
+            
+            <div class="form-group">
+                <p>Scan kode QR berikut untuk melakukan transfer:</p>
+                <div id="qrcode" style="text-align: center; margin: 20px 0;"></div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="transferAmount">Jumlah Transfer (Rp)</label>
+                <input type="number" class="form-input" id="transferAmount" placeholder="Masukkan jumlah yang ditransfer">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="transferNote">Catatan (Opsional)</label>
+                <input type="text" class="form-input" id="transferNote" placeholder="Tambahkan catatan">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Bukti Transfer</label>
+                <div class="file-input-wrapper">
+                    <input type="file" class="file-input" id="transferProof" accept="image/*">
+                    <label for="transferProof" class="file-input-label">
+                        <i class="fas fa-upload"></i> Upload Bukti Transfer
+                    </label>
+                </div>
+            </div>
+            
+            <button class="btn btn-primary" id="confirmTransferBtn" style="width: 100%;">
+                <i class="fas fa-check"></i> Kirim untuk Konfirmasi
+            </button>
+        </div>
+    </div>
+    
+    <!-- Withdraw Modal -->
+    <div class="modal" id="withdrawModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Tarik Uang</h3>
+                <button class="close-btn" id="closeWithdrawModal">&times;</button>
+            </div>
+            
+            <div id="withdrawNormalContent" style="display: none;">
+                <div class="form-group">
+                    <label class="form-label" for="withdrawAmount">Jumlah (Rp)</label>
+                    <input type="number" class="form-input" id="withdrawAmount" placeholder="Masukkan jumlah">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="withdrawNote">Catatan (Opsional)</label>
+                    <input type="text" class="form-input" id="withdrawNote" placeholder="Tambahkan catatan">
+                </div>
+                
+                <button class="btn btn-danger" id="confirmWithdrawBtn" style="width: 100%;">
+                    <i class="fas fa-check"></i> Konfirmasi Penarikan
+                </button>
+            </div>
+            
+            <div id="withdrawEmergencyContent">
+                <div class="form-group">
+                    <label class="form-label" for="emergencyAmount">Jumlah (Rp)</label>
+                    <input type="number" class="form-input" id="emergencyAmount" placeholder="Masukkan jumlah yang ingin ditarik">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Alasan Darurat</label>
+                    <textarea class="form-textarea" id="emergencyReason" placeholder="Jelaskan alasan darurat Anda"></textarea>
+                </div>
+                
+                <button class="btn btn-danger" id="requestEmergencyBtn" style="width: 100%;">
+                    <i class="fas fa-exclamation-triangle"></i> Ajukan Permintaan Darurat
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Emergency Approval Modal -->
+    <div class="modal" id="emergencyApprovalModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Permintaan Darurat</h3>
+                <button class="close-btn" id="closeEmergencyModal">&times;</button>
+            </div>
+            
+            <div class="form-group">
+                <p>Anda akan mengajukan permintaan penarikan darurat. Permintaan ini memerlukan persetujuan admin.</p>
+                <p><strong>Jumlah:</strong> Rp <span id="emergencyAmountDisplay">0</span></p>
+                <p><strong>Alasan:</strong> <span id="emergencyReasonDisplay"></span></p>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn btn-primary" id="cancelEmergencyBtn">Batal</button>
+                <button class="btn btn-danger" id="submitEmergencyBtn">Ajukan Permintaan</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Target Modal -->
+    <div class="modal" id="addTargetModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Tambah Target Tabungan</h3>
+                <button class="close-btn" id="closeTargetModal">&times;</button>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="targetName">Nama Target</label>
+                <input type="text" class="form-input" id="targetName" placeholder="Contoh: Liburan ke Bali">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="targetAmountInput">Jumlah Target (Rp)</label>
+                <input type="number" class="form-input" id="targetAmountInput" placeholder="Masukkan jumlah target">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="targetDate">Target Tanggal</label>
+                <input type="date" class="form-input" id="targetDate">
+            </div>
+            
+            <button class="btn btn-primary" id="confirmAddTargetBtn" style="width: 100%;">
+                <i class="fas fa-check"></i> Tambah Target
+            </button>
+        </div>
+    </div>
+    
+    <!-- Add Reminder Modal -->
+    <div class="modal" id="addReminderModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Tambah Pengingat</h3>
+                <button class="close-btn" id="closeReminderModal">&times;</button>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="reminderName">Nama Pengingat</label>
+                <input type="text" class="form-input" id="reminderName" placeholder="Contoh: Tabungan Harian">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="reminderAmount">Jumlah (Rp)</label>
+                <input type="number" class="form-input" id="reminderAmount" placeholder="Masukkan jumlah">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="reminderFrequency">Frekuensi</label>
+                <select class="form-select" id="reminderFrequency">
+                    <option value="daily">Harian</option>
+                    <option value="weekly">Mingguan</option>
+                    <option value="monthly">Bulanan</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="reminderTime">Waktu</label>
+                <input type="time" class="form-input" id="reminderTime">
+            </div>
+            
+            <button class="btn btn-primary" id="confirmAddReminderBtn" style="width: 100%;">
+                <i class="fas fa-check"></i> Tambah Pengingat
+            </button>
+        </div>
+    </div>
+    
+    <!-- Share Progress Modal -->
+    <div class="modal" id="shareProgressModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Bagikan Progress Tabungan</h3>
+                <button class="close-btn" id="closeShareModal">&times;</button>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label" for="shareMessage">Pesan</label>
+                <textarea class="form-textarea" id="shareMessage" placeholder="Tulis pesan Anda">Saya sudah mencapai target tabungan saya! #TabunganKu</textarea>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Platform</label>
+                <div class="action-buttons">
+                    <button class="btn btn-primary" id="shareFacebookBtn">
+                        <i class="fab fa-facebook"></i> Facebook
+                    </button>
+                    <button class="btn btn-info" id="shareTwitterBtn">
+                        <i class="fab fa-twitter"></i> Twitter
+                    </button>
+                    <button class="btn btn-success" id="shareWhatsappBtn">
+                        <i class="fab fa-whatsapp"></i> WhatsApp
+                    </button>
+                </div>
+            </div>
+            
+            <button class="btn btn-primary" id="copyLinkBtn" style="width: 100%; margin-top: 15px;">
+                <i class="fas fa-copy"></i> Salin Tautan
+            </button>
+        </div>
+    </div>
+    
+    <!-- PIN Modal -->
+    <div class="modal" id="pinModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Masukkan PIN</h3>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">PIN</label>
+                <input type="password" class="form-input" id="pinInput" placeholder="Masukkan PIN 4 digit" maxlength="4">
+            </div>
+            
+            <button class="btn btn-primary" id="confirmPinBtn" style="width: 100%;">
+                <i class="fas fa-check"></i> Konfirmasi
+            </button>
+        </div>
+    </div>
+    
+    <!-- Success Notification Modal -->
+    <div class="modal" id="successModal">
+        <div class="modal-content" style="text-align: center; max-width: 350px;">
+            <div style="font-size: 4rem; color: var(--success); margin-bottom: 20px;">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h3 style="margin-bottom: 15px; color: var(--success);">Top Up Berhasil!</h3>
+            <p id="successMessage" style="margin-bottom: 20px;">Saldo Anda telah bertambah.</p>
+            <div style="background-color: var(--light); padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+                <div style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 5px;">Saldo Saat Ini</div>
+                <div id="successBalanceAmount" style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">Rp 0</div>
+            </div>
+            <button class="btn btn-primary" id="closeSuccessModal" style="width: 100%;">
+                <i class="fas fa-check"></i> OK
+            </button>
+        </div>
+    </div>
+    
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <i class="fas fa-info-circle"></i>
+        <span id="notificationMessage">Notifikasi</span>
+    </div>
+    
+    <!-- Admin Link -->
+    <a href="admin-panel.html" class="admin-link" title="Panel Admin">
+        <i class="fas fa-user-shield"></i>
+    </a>
+    
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <p>Memuat data...</p>
+        </div>
+    </div>
+    
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <a href="#" class="nav-item active" id="homeNav">
+            <i class="fas fa-home"></i>
+            <span>Beranda</span>
+        </a>
+        <a href="#" class="nav-item" id="statsNav">
+            <i class="fas fa-chart-line"></i>
+            <span>Statistik</span>
+        </a>
+        <a href="#" class="nav-item" id="targetsNav">
+            <i class="fas fa-bullseye"></i>
+            <span>Target</span>
+        </a>
+        <a href="#" class="nav-item" id="notificationsNav">
+            <i class="fas fa-bell"></i>
+            <span>Notifikasi</span>
+        </a>
+        <a href="#" class="nav-item" id="profileNav">
+            <i class="fas fa-user"></i>
+            <span>Profil</span>
+        </a>
+    </nav>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if user has agreed to terms
+            const hasAgreedToTerms = localStorage.getItem('agreedToTerms');
+            const welcomeModal = document.getElementById('welcomeModal');
+            const agreeCheckbox = document.getElementById('agreeTerms');
+            const agreeBtn = document.getElementById('agreeBtn');
+            const disagreeBtn = document.getElementById('disagreeBtn');
+            
+            // Pastikan modal ditampilkan jika belum menyetujui
+            if (!hasAgreedToTerms) {
+                welcomeModal.style.display = 'flex';
+            } else {
+                welcomeModal.style.display = 'none';
+            }
+            
+            // Handle agree checkbox
+            agreeCheckbox.addEventListener('change', function() {
+                agreeBtn.disabled = !this.checked;
+                console.log("Checkbox changed, agreeBtn disabled:", agreeBtn.disabled);
+            });
+            
+            // Handle agree button
+            agreeBtn.addEventListener('click', function() {
+                console.log("Agree button clicked");
+                localStorage.setItem('agreedToTerms', 'true');
+                welcomeModal.style.display = 'none';
+                
+                // Initialize app directly without showing profile completion modal
+                initApp();
+            });
+            
+            // Handle disagree button
+            disagreeBtn.addEventListener('click', function() {
+                console.log("Disagree button clicked");
+                alert('Anda harus menyetujui syarat dan ketentuan untuk menggunakan aplikasi ini.');
+            });
+            
+            // DOM Elements
+            const homeSection = document.getElementById('homeSection');
+            const statsSection = document.getElementById('statsSection');
+            const targetsSection = document.getElementById('targetsSection');
+            const notificationsSection = document.getElementById('notificationsSection');
+            const profileSection = document.getElementById('profileSection');
+            const settingsSection = document.getElementById('settingsSection');
+            
+            const homeNav = document.getElementById('homeNav');
+            const statsNav = document.getElementById('statsNav');
+            const targetsNav = document.getElementById('targetsNav');
+            const notificationsNav = document.getElementById('notificationsNav');
+            const profileNav = document.getElementById('profileNav');
+            
+            const balanceAmount = document.getElementById('balanceAmount');
+            const targetAmount = document.getElementById('targetAmount');
+            const progressPercent = document.getElementById('progressPercent');
+            const progressBar = document.getElementById('progressBar');
+            const transactionList = document.getElementById('transactionList');
+            const emergencyRequestsList = document.getElementById('emergencyRequestsList');
+            
+            // Stats Elements
+            const totalIncome = document.getElementById('totalIncome');
+            const totalExpense = document.getElementById('totalExpense');
+            const monthlyTransactions = document.getElementById('monthlyTransactions');
+            const avgSavings = document.getElementById('avgSavings');
+            const savingsChart = document.getElementById('savingsChart');
+            const chartContainer = document.querySelector('.chart-container');
+            
+            // Targets Elements
+            const targetsList = document.getElementById('targetsList');
+            
+            // Notifications Elements
+            const notificationList = document.getElementById('notificationList');
+            const markAllReadBtn = document.getElementById('markAllReadBtn');
+            
+            // Profile Elements
+            const headerUsername = document.getElementById('headerUsername');
+            const headerAvatar = document.getElementById('headerAvatar');
+            const headerAvatarText = document.getElementById('headerAvatarText');
+            const headerAvatarImg = document.getElementById('headerAvatarImg');
+            
+            const profileUsername = document.getElementById('profileUsername');
+            const profileAccountId = document.getElementById('profileAccountId');
+            const profileJoinDate = document.getElementById('profileJoinDate');
+            const profileAvatar = document.getElementById('profileAvatar');
+            const profileAvatarText = document.getElementById('profileAvatarText');
+            const profileAvatarImg = document.getElementById('profileAvatarImg');
+            const avatarEditOverlay = document.getElementById('avatarEditOverlay');
+            const editUsername = document.getElementById('editUsername');
+            const editEmail = document.getElementById('editEmail');
+            const editPhone = document.getElementById('editPhone');
+            const editBirthdate = document.getElementById('editBirthdate');
+            const editTarget = document.getElementById('editTarget');
+            const saveProfileChangesBtn = document.getElementById('saveProfileChangesBtn');
+            const profileImageInput = document.getElementById('profileImageInput');
+            
+            // Settings Elements
+            const appNotificationsToggle = document.getElementById('appNotificationsToggle');
+            const emailNotificationsToggle = document.getElementById('emailNotificationsToggle');
+            const pinToggle = document.getElementById('pinToggle');
+            const biometricToggle = document.getElementById('biometricToggle');
+            const remindersList = document.getElementById('remindersList');
+            
+            // Modals
+            const addMoneyBtn = document.getElementById('addMoneyBtn');
+            const withdrawBtn = document.getElementById('withdrawBtn');
+            const addTargetBtn = document.getElementById('addTargetBtn');
+            const addReminderBtn = document.getElementById('addReminderBtn');
+            const shareProgressBtn = document.getElementById('shareProgressBtn');
+            const logoutBtn = document.getElementById('logoutBtn');
+            
+            const addMoneyModal = document.getElementById('addMoneyModal');
+            const qrModal = document.getElementById('qrModal');
+            const withdrawModal = document.getElementById('withdrawModal');
+            const emergencyApprovalModal = document.getElementById('emergencyApprovalModal');
+            const addTargetModal = document.getElementById('addTargetModal');
+            const addReminderModal = document.getElementById('addReminderModal');
+            const shareProgressModal = document.getElementById('shareProgressModal');
+            const pinModal = document.getElementById('pinModal');
+            const successModal = document.getElementById('successModal');
+            
+            // Recovery Modal Elements
+            const recoveryModal = document.getElementById('recoveryModal');
+            const closeRecoveryModal = document.getElementById('closeRecoveryModal');
+            const recoverAccountBtn = document.getElementById('recoverAccountBtn');
+            const recoveryAccountId = document.getElementById('recoveryAccountId');
+            const recoveryCode = document.getElementById('recoveryCode');
+            
+            // Modal Close Buttons
+            const closeAddModal = document.getElementById('closeAddModal');
+            const closeQrModal = document.getElementById('closeQrModal');
+            const closeWithdrawModal = document.getElementById('closeWithdrawModal');
+            const closeEmergencyModal = document.getElementById('closeEmergencyModal');
+            const closeTargetModal = document.getElementById('closeTargetModal');
+            const closeReminderModal = document.getElementById('closeReminderModal');
+            const closeShareModal = document.getElementById('closeShareModal');
+            const closeSuccessModal = document.getElementById('closeSuccessModal');
+            
+            // Form Elements
+            const addAmount = document.getElementById('addAmount');
+            const addNote = document.getElementById('addNote');
+            const confirmAddBtn = document.getElementById('confirmAddBtn');
+            
+            // QR Form Elements
+            const qrCodeContainer = document.getElementById('qrcode');
+            const transferAmountInput = document.getElementById('transferAmount');
+            const transferNoteInput = document.getElementById('transferNote');
+            const transferProofInput = document.getElementById('transferProof');
+            const confirmTransferBtn = document.getElementById('confirmTransferBtn');
+            
+            const withdrawAmount = document.getElementById('withdrawAmount');
+            const withdrawNote = document.getElementById('withdrawNote');
+            const confirmWithdrawBtn = document.getElementById('confirmWithdrawBtn');
+            
+            const withdrawNormalContent = document.getElementById('withdrawNormalContent');
+            const withdrawEmergencyContent = document.getElementById('withdrawEmergencyContent');
+            const emergencyAmount = document.getElementById('emergencyAmount');
+            const emergencyReason = document.getElementById('emergencyReason');
+            const requestEmergencyBtn = document.getElementById('requestEmergencyBtn');
+            
+            const emergencyAmountDisplay = document.getElementById('emergencyAmountDisplay');
+            const emergencyReasonDisplay = document.getElementById('emergencyReasonDisplay');
+            const cancelEmergencyBtn = document.getElementById('cancelEmergencyBtn');
+            const submitEmergencyBtn = document.getElementById('submitEmergencyBtn');
+            
+            // Target Form Elements
+            const targetName = document.getElementById('targetName');
+            const targetAmountInput = document.getElementById('targetAmountInput');
+            const targetDate = document.getElementById('targetDate');
+            const confirmAddTargetBtn = document.getElementById('confirmAddTargetBtn');
+            
+            // Reminder Form Elements
+            const reminderName = document.getElementById('reminderName');
+            const reminderAmount = document.getElementById('reminderAmount');
+            const reminderFrequency = document.getElementById('reminderFrequency');
+            const reminderTime = document.getElementById('reminderTime');
+            const confirmAddReminderBtn = document.getElementById('confirmAddReminderBtn');
+            
+            // Share Form Elements
+            const shareMessage = document.getElementById('shareMessage');
+            const shareFacebookBtn = document.getElementById('shareFacebookBtn');
+            const shareTwitterBtn = document.getElementById('shareTwitterBtn');
+            const shareWhatsappBtn = document.getElementById('shareWhatsappBtn');
+            const copyLinkBtn = document.getElementById('copyLinkBtn');
+            
+            // Calculator Elements
+            const calcTarget = document.getElementById('calcTarget');
+            const calcPeriod = document.getElementById('calcPeriod');
+            const calculateBtn = document.getElementById('calculateBtn');
+            const calculatorResult = document.getElementById('calculatorResult');
+            const monthlyAmount = document.getElementById('monthlyAmount');
+            
+            // PIN Elements
+            const pinInput = document.getElementById('pinInput');
+            const confirmPinBtn = document.getElementById('confirmPinBtn');
+            
+            // Success Modal Elements
+            const successMessage = document.getElementById('successMessage');
+            const successBalanceAmount = document.getElementById('successBalanceAmount');
+            
+            // Notification Element
+            const notification = document.getElementById('notification');
+            const notificationMessage = document.getElementById('notificationMessage');
+            
+            // Loading Overlay
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            
+            // Recovery Account Buttons
+            const recoveryAccountBtn = document.getElementById('recoveryAccountBtn');
+            const recoveryAccountSettingsBtn = document.getElementById('recoveryAccountSettingsBtn');
+            
+            // User Data
+            let userData = {
+                accountId: '',
+                username: 'Pengguna',
+                email: '',
+                phone: '',
+                birthdate: '',
+                profileImage: '',
+                balance: 0,
+                target: 1000000,
+                joinDate: new Date().toISOString(),
+                transactions: [],
+                emergencyRequests: [],
+                transferRequests: [],
+                targets: [],
+                notifications: [],
+                reminders: [],
+                settings: {
+                    appNotifications: true,
+                    emailNotifications: false,
+                    pinEnabled: false,
+                    biometricEnabled: false,
+                    pin: ''
+                }
+            };
+            
+            // Chart instance
+            let savingsChartInstance = null;
+            
+            // Initialize App
+            function initApp() {
+                // Load user data from localStorage
+                const savedData = localStorage.getItem('tabunganUserData');
+                if (savedData) {
+                    userData = JSON.parse(savedData);
+                } else {
+                    // Generate account ID if not exists
+                    userData.accountId = generateAccountId();
+                    // Save to localStorage
+                    saveUserData();
+                }
+                
+                // Update UI
+                updateUI();
+                
+                // Send data to server
+                sendUserDataToServer();
+                
+                // Check for request updates
+                checkRequestUpdates();
+                
+                // Check for reminders
+                checkReminders();
+                
+                // Initialize settings toggles
+                appNotificationsToggle.checked = userData.settings.appNotifications;
+                emailNotificationsToggle.checked = userData.settings.emailNotifications;
+                pinToggle.checked = userData.settings.pinEnabled;
+                biometricToggle.checked = userData.settings.biometricEnabled;
+                
+                // Check if PIN is enabled
+                if (userData.settings.pinEnabled) {
+                    showPinModal();
+                }
+            }
+            
+            // Generate Account ID
+            function generateAccountId() {
+                return 'ACC-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+            }
+            
+            // Save User Data to localStorage
+            function saveUserData() {
+                localStorage.setItem('tabunganUserData', JSON.stringify(userData));
+                // Send data to server after saving to localStorage
+                sendUserDataToServer();
+            }
+            
+            // Send User Data to Server
+            function sendUserDataToServer() {
+                console.log('Sending user data to server:', userData);
+                
+                // Send data to server using fetch API
+                fetch('/api/user-data', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(userData)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        console.log('User data saved to server successfully');
+                    } else {
+                        console.error('Failed to save user data to server:', data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error sending user data to server:', error);
+                });
+            }
+            
+            // Check for request updates
+            function checkRequestUpdates() {
+                fetch(`/api/check-emergency-updates/${userData.accountId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success && data.hasUpdates) {
+                            // Process approved requests
+                            data.approvedRequests.forEach(request => {
+                                // Find if this request was previously pending
+                                const localRequest = userData.emergencyRequests.find(r => r.id === request.id);
+                                if (localRequest && localRequest.status === 'pending') {
+                                    // Update local request status
+                                    localRequest.status = 'approved';
+                                    
+                                    // Process the approved withdrawal
+                                    userData.balance -= request.amount;
+                                    
+                                    // Add transaction record
+                                    userData.transactions.push({
+                                        type: 'withdraw',
+                                        amount: request.amount,
+                                        description: `Penarikan darurat disetujui: ${request.reason}`,
+                                        date: new Date().toISOString()
+                                    });
+                                    
+                                    // Add notification
+                                    addNotification(
+                                        'Permintaan Darurat Disetujui',
+                                        `Permintaan darurat Anda sebesar ${formatCurrency(request.amount)} telah disetujui.`,
+                                        'success'
+                                    );
+                                    
+                                    // Show notification
+                                    showNotification(`Permintaan darurat Anda telah disetujui! Rp ${formatCurrency(request.amount)} telah ditarik.`, 'success');
+                                }
+                            });
+                            
+                            // Process rejected requests
+                            data.rejectedRequests.forEach(request => {
+                                // Find if this request was previously pending
+                                const localRequest = userData.emergencyRequests.find(r => r.id === request.id);
+                                if (localRequest && localRequest.status === 'pending') {
+                                    // Update local request status
+                                    localRequest.status = 'rejected';
+                                    
+                                    // Add notification
+                                    addNotification(
+                                        'Permintaan Darurat Ditolak',
+                                        `Permintaan darurat Anda sebesar ${formatCurrency(request.amount)} telah ditolak.`,
+                                        'error'
+                                    );
+                                    
+                                    // Show notification
+                                    showNotification(`Permintaan darurat Anda telah ditolak.`, 'error');
+                                }
+                            });
+                            
+                            // Save updated data
+                            saveUserData();
+                            updateUI();
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error checking emergency request updates:', error);
+                    })
+                    .finally(() => {
+                        // Check for transfer updates
+                        fetch(`/api/check-transfer-updates/${userData.accountId}`)
+                            .then(response => response.json())
+                            .then(data => {
+                                if (data.success && data.hasUpdates) {
+                                    // Process approved requests
+                                    data.approvedRequests.forEach(request => {
+                                        // Find if this request was previously pending
+                                        const localRequest = userData.transferRequests.find(r => r.id === request.id);
+                                        if (localRequest && localRequest.status === 'pending') {
+                                            // Update local request status
+                                            localRequest.status = 'approved';
+                                            
+                                            // Update balance
+                                            userData.balance += request.amount;
+                                            
+                                            // Add transaction record
+                                            userData.transactions.push({
+                                                type: 'add',
+                                                amount: request.amount,
+                                                description: request.note,
+                                                date: new Date().toISOString()
+                                            });
+                                            
+                                            // Add notification
+                                            addNotification(
+                                                'Top Up Berhasil!',
+                                                `Top up sebesar ${formatCurrency(request.amount)} telah disetujui. Saldo Anda sekarang menjadi ${formatCurrency(userData.balance)}.`,
+                                                'success'
+                                            );
+                                            
+                                            // Show success modal
+                                            showSuccessModal(
+                                                `Top up sebesar ${formatCurrency(request.amount)} telah berhasil!`,
+                                                userData.balance
+                                            );
+                                            
+                                            // Play success sound if available
+                                            playSuccessSound();
+                                        }
+                                    });
+                                    
+                                    // Process rejected requests
+                                    data.rejectedRequests.forEach(request => {
+                                        // Find if this request was previously pending
+                                        const localRequest = userData.transferRequests.find(r => r.id === request.id);
+                                        if (localRequest && localRequest.status === 'pending') {
+                                            // Update local request status
+                                            localRequest.status = 'rejected';
+                                            
+                                            // Add notification
+                                            addNotification(
+                                                'Top Up Ditolak',
+                                                `Top up Anda sebesar ${formatCurrency(request.amount)} telah ditolak.`,
+                                                'error'
+                                            );
+                                            
+                                            // Show notification
+                                            showNotification(`Top Up Anda telah ditolak.`, 'error');
+                                        }
+                                    });
+                                    
+                                    // Save updated data
+                                    saveUserData();
+                                    updateUI();
+                                }
+                            })
+                            .catch(error => {
+                                console.error('Error checking transfer request updates:', error);
+                            });
+                    });
+            }
+            
+            // Check for reminders
+            function checkReminders() {
+                const now = new Date();
+                const currentHour = now.getHours();
+                const currentMinute = now.getMinutes();
+                
+                userData.reminders.forEach(reminder => {
+                    if (reminder.active) {
+                        const [reminderHour, reminderMinute] = reminder.time.split(':').map(Number);
+                        
+                        if (currentHour === reminderHour && currentMinute === currentMinute) {
+                            // Check if we've already notified today
+                            const today = now.toDateString();
+                            if (reminder.lastNotified !== today) {
+                                // Add notification
+                                addNotification(
+                                    'Pengingat Tabungan',
+                                    `Waktunya menabung ${formatCurrency(reminder.amount)} untuk ${reminder.name}!`,
+                                    'info'
+                                );
+                                
+                                // Update last notified
+                                reminder.lastNotified = today;
+                                saveUserData();
+                                
+                                // Show notification
+                                showNotification(`Waktunya menabung ${formatCurrency(reminder.amount)} untuk ${reminder.name}!`, 'info');
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // Add notification
+            function addNotification(title, message, type = 'info') {
+                const notification = {
+                    id: 'NOTIF-' + Math.random().toString(36).substr(2, 9).toUpperCase(),
+                    title,
+                    message,
+                    type,
+                    date: new Date().toISOString(),
+                    read: false
+                };
+                
+                userData.notifications.unshift(notification);
+                updateNotificationsUI();
+                
+                // Play notification sound
+                playNotificationSound();
+            }
+            
+            // Update UI with User Data
+            function updateUI() {
+                // Update header
+                headerUsername.textContent = userData.username;
+                
+                // Update header avatar
+                if (userData.profileImage) {
+                    headerAvatarText.style.display = 'none';
+                    headerAvatarImg.style.display = 'block';
+                    headerAvatarImg.src = userData.profileImage;
+                } else {
+                    headerAvatarText.style.display = 'block';
+                    headerAvatarImg.style.display = 'none';
+                    headerAvatarText.textContent = userData.username.charAt(0).toUpperCase();
+                }
+                
+                // Update balance and target
+                const previousBalance = parseFloat(balanceAmount.textContent.replace(/[^0-9.-]+/g,"")) || 0;
+                balanceAmount.textContent = formatCurrency(userData.balance);
+                targetAmount.textContent = formatCurrency(userData.target);
+                
+                // Animate balance if it has increased
+                if (userData.balance > previousBalance) {
+                    animateBalanceUpdate();
+                }
+                
+                // Update progress
+                const progress = userData.target > 0 ? Math.min(100, (userData.balance / userData.target) * 100) : 0;
+                progressPercent.textContent = `${progress.toFixed(1)}%`;
+                progressBar.style.width = `${progress}%`;
+                
+                // Update profile section
+                profileUsername.textContent = userData.username;
+                profileAccountId.textContent = userData.accountId;
+                profileJoinDate.textContent = formatDate(userData.joinDate);
+                
+                // Update profile avatar
+                if (userData.profileImage) {
+                    profileAvatarText.style.display = 'none';
+                    profileAvatarImg.style.display = 'block';
+                    profileAvatarImg.src = userData.profileImage;
+                } else {
+                    profileAvatarText.style.display = 'block';
+                    profileAvatarImg.style.display = 'none';
+                    profileAvatarText.textContent = userData.username.charAt(0).toUpperCase();
+                }
+                
+                editUsername.value = userData.username;
+                editEmail.value = userData.email || '';
+                editPhone.value = userData.phone || '';
+                editBirthdate.value = userData.birthdate || '';
+                editTarget.value = userData.target;
+                
+                // Update emergency requests
+                updateEmergencyRequests();
+                
+                // Update transaction history
+                updateTransactionHistory();
+                
+                // Update stats
+                updateStats();
+                
+                // Update targets
+                updateTargets();
+                
+                // Update notifications
+                updateNotificationsUI();
+                
+                // Update reminders
+                updateReminders();
+            }
+            
+            // Update Stats
+            function updateStats() {
+                // Calculate total income and expense
+                let totalIncomeValue = 0;
+                let totalExpenseValue = 0;
+                let monthlyTransactionsCount = 0;
+                
+                const now = new Date();
+                const currentMonth = now.getMonth();
+                const currentYear = now.getFullYear();
+                
+                userData.transactions.forEach(transaction => {
+                    const transactionDate = new Date(transaction.date);
+                    
+                    if (transaction.type === 'add') {
+                        totalIncomeValue += transaction.amount;
+                    } else {
+                        totalExpenseValue += transaction.amount;
+                    }
+                    
+                    if (transactionDate.getMonth() === currentMonth && 
+                        transactionDate.getFullYear() === currentYear) {
+                        monthlyTransactionsCount++;
+                    }
+                });
+                
+                // Calculate average savings
+                const avgSavingsValue = userData.transactions.length > 0 
+                    ? totalIncomeValue / userData.transactions.length 
+                    : 0;
+                
+                // Update UI
+                totalIncome.textContent = formatCurrency(totalIncomeValue);
+                totalExpense.textContent = formatCurrency(totalExpenseValue);
+                monthlyTransactions.textContent = monthlyTransactionsCount;
+                avgSavings.textContent = formatCurrency(avgSavingsValue);
+                
+                // Update chart
+                updateSavingsChart();
+            }
+            
+            // Update Savings Chart
+            function updateSavingsChart() {
+                // Prepare data for chart
+                const monthlyData = {};
+                
+                userData.transactions.forEach(transaction => {
+                    const date = new Date(transaction.date);
+                    const monthYear = `${date.getMonth() + 1}/${date.getFullYear()}`;
+                    
+                    if (!monthlyData[monthYear]) {
+                        monthlyData[monthYear] = {
+                            income: 0,
+                            expense: 0
+                        };
+                    }
+                    
+                    if (transaction.type === 'add') {
+                        monthlyData[monthYear].income += transaction.amount;
+                    } else {
+                        monthlyData[monthYear].expense += transaction.amount;
+                    }
+                });
+                
+                // Sort by month
+                const sortedMonths = Object.keys(monthlyData).sort((a, b) => {
+                    const [aMonth, aYear] = a.split('/').map(Number);
+                    const [bMonth, bYear] = b.split('/').map(Number);
+                    
+                    if (aYear !== bYear) {
+                        return aYear - bYear;
+                    }
+                    
+                    return aMonth - bMonth;
+                });
+                
+                // Prepare chart data
+                const labels = sortedMonths.map(month => {
+                    const [monthNum, year] = month.split('/');
+                    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+                    return `${monthNames[monthNum - 1]} ${year}`;
+                });
+                
+                const incomeData = sortedMonths.map(month => monthlyData[month].income);
+                const expenseData = sortedMonths.map(month => monthlyData[month].expense);
+                
+                // Destroy existing chart
+                if (savingsChartInstance) {
+                    savingsChartInstance.destroy();
+                }
+                
+                // Create new chart
+                const ctx = savingsChart.getContext('2d');
+                savingsChartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                label: 'Pemasukan',
+                                data: incomeData,
+                                borderColor: '#10b981',
+                                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                                tension: 0.4,
+                                fill: true
+                            },
+                            {
+                                label: 'Pengeluaran',
+                                data: expenseData,
+                                borderColor: '#ef4444',
+                                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                                tension: 0.4,
+                                fill: true
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: '#f1f5f9',
+                                    font: {
+                                        size: 12
+                                    }
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(37, 37, 37, 0.9)',
+                                titleColor: '#f1f5f9',
+                                bodyColor: '#94a3b8',
+                                borderColor: '#333333',
+                                borderWidth: 1,
+                                padding: 12,
+                                displayColors: true,
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed.y !== null) {
+                                            label += formatCurrency(context.parsed.y);
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    color: '#94a3b8',
+                                    font: {
+                                        size: 11
+                                    },
+                                    callback: function(value) {
+                                        return formatCurrency(value);
+                                    }
+                                },
+                                grid: {
+                                    color: 'rgba(148, 163, 184, 0.1)',
+                                    drawBorder: false
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: '#94a3b8',
+                                    font: {
+                                        size: 11
+                                    },
+                                    maxRotation: 45,
+                                    minRotation: 45
+                                },
+                                grid: {
+                                    color: 'rgba(148, 163, 184, 0.1)',
+                                    drawBorder: false
+                                }
+                            }
+                        },
+                        interaction: {
+                            intersect: false,
+                            mode: 'index'
+                        },
+                        animation: {
+                            duration: 1000,
+                            easing: 'easeOutQuart'
+                        }
+                    }
+                });
+                
+                // Handle window resize
+                window.addEventListener('resize', function() {
+                    if (savingsChartInstance) {
+                        savingsChartInstance.resize();
+                    }
+                });
+            }
+            
+            // Update Targets
+            function updateTargets() {
+                if (userData.targets.length === 0) {
+                    targetsList.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-bullseye"></i>
+                            <p>Belum ada target tabungan</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                targetsList.innerHTML = '';
+                userData.targets.forEach(target => {
+                    const targetItem = document.createElement('div');
+                    targetItem.className = 'target-item';
+                    
+                    // Calculate progress
+                    const progress = target.amount > 0 ? Math.min(100, (target.currentAmount / target.amount) * 100) : 0;
+                    
+                    targetItem.innerHTML = `
+                        <div class="target-header">
+                            <div class="target-name">${target.name}</div>
+                            <div class="target-amount">${formatCurrency(target.currentAmount)} / ${formatCurrency(target.amount)}</div>
+                        </div>
+                        <div class="target-progress">
+                            <div class="progress-bar">
+                                <div class="progress" style="width: ${progress}%"></div>
+                            </div>
+                            <div class="target-info">
+                                <div>Target: ${formatDate(target.targetDate)}</div>
+                                <div>${progress.toFixed(1)}%</div>
+                            </div>
+                        </div>
+                        <div class="target-actions">
+                            <button class="btn btn-primary btn-small add-to-target-btn" data-target-id="${target.id}">
+                                <i class="fas fa-plus"></i> Tambah
+                            </button>
+                            <button class="btn btn-danger btn-small delete-target-btn" data-target-id="${target.id}">
+                                <i class="fas fa-trash"></i> Hapus
+                            </button>
+                        </div>
+                    `;
+                    
+                    targetsList.appendChild(targetItem);
+                });
+                
+                // Add event listeners to buttons
+                document.querySelectorAll('.add-to-target-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const targetId = this.getAttribute('data-target-id');
+                        const target = userData.targets.find(t => t.id === targetId);
+                        
+                        if (target) {
+                            // Show QR modal with target info
+                            qrModal.style.display = 'flex';
+                            qrCodeContainer.innerHTML = ""; // Clear previous QR code
+                            
+                            // Generate QR code with payment information
+                            const paymentInfo = {
+                                accountNumber: "1234-5678-9012",
+                                accountName: "TabunganKu",
+                                bank: "Bank Contoh",
+                                amount: 0, // Will be filled by user
+                                userId: userData.accountId
+                            };
+                            
+                            // Create QR code
+                            new QRCode(qrCodeContainer, {
+                                text: JSON.stringify(paymentInfo),
+                                width: 200,
+                                height: 200,
+                                colorDark: "#000000",
+                                colorLight: "#ffffff",
+                                correctLevel: QRCode.CorrectLevel.H
+                            });
+                            
+                            // Reset form
+                            transferAmountInput.value = "";
+                            transferNoteInput.value = `Menabung untuk target: ${target.name}`;
+                            transferProofInput.value = "";
+                        }
+                    });
+                });
+                
+                document.querySelectorAll('.delete-target-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const targetId = this.getAttribute('data-target-id');
+                        
+                        if (confirm('Apakah Anda yakin ingin menghapus target ini?')) {
+                            userData.targets = userData.targets.filter(t => t.id !== targetId);
+                            saveUserData();
+                            updateUI();
+                            showNotification('Target berhasil dihapus', 'success');
+                        }
+                    });
+                });
+            }
+            
+            // Update Notifications UI
+            function updateNotificationsUI() {
+                if (userData.notifications.length === 0) {
+                    notificationList.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-bell-slash"></i>
+                            <p>Belum ada notifikasi</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                notificationList.innerHTML = '';
+                userData.notifications.forEach(notification => {
+                    const notificationItem = document.createElement('div');
+                    notificationItem.className = `notification-item ${notification.read ? '' : 'unread'}`;
+                    notificationItem.style.position = 'relative';
+                    
+                    let iconClass = 'fas fa-info-circle';
+                    if (notification.type === 'success') {
+                        iconClass = 'fas fa-check-circle';
+                    } else if (notification.type === 'error') {
+                        iconClass = 'fas fa-exclamation-circle';
+                    } else if (notification.type === 'warning') {
+                        iconClass = 'fas fa-exclamation-triangle';
+                    }
+                    
+                    notificationItem.innerHTML = `
+                        <div class="notification-header">
+                            <div class="notification-title">${notification.title}</div>
+                            <div class="notification-time">${formatDate(notification.date)}</div>
+                        </div>
+                        <div class="notification-message">${notification.message}</div>
+                    `;
+                    
+                    notificationItem.addEventListener('click', function() {
+                        // Mark as read
+                        notification.read = true;
+                        saveUserData();
+                        updateNotificationsUI();
+                    });
+                    
+                    notificationList.appendChild(notificationItem);
+                });
+            }
+            
+            // Update Reminders
+            function updateReminders() {
+                if (userData.reminders.length === 0) {
+                    remindersList.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-clock"></i>
+                            <p>Belum ada pengingat</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                remindersList.innerHTML = '';
+                userData.reminders.forEach(reminder => {
+                    const reminderItem = document.createElement('div');
+                    reminderItem.className = 'reminder-item';
+                    
+                    let frequencyText = 'Harian';
+                    if (reminder.frequency === 'weekly') {
+                        frequencyText = 'Mingguan';
+                    } else if (reminder.frequency === 'monthly') {
+                        frequencyText = 'Bulanan';
+                    }
+                    
+                    reminderItem.innerHTML = `
+                        <div class="reminder-header">
+                            <div class="reminder-title">${reminder.name}</div>
+                            <div class="reminder-frequency">${frequencyText}</div>
+                        </div>
+                        <div class="reminder-amount">${formatCurrency(reminder.amount)}</div>
+                        <div class="reminder-actions">
+                            <button class="btn btn-primary btn-small toggle-reminder-btn" data-reminder-id="${reminder.id}">
+                                ${reminder.active ? '<i class="fas fa-pause"></i> Nonaktif' : '<i class="fas fa-play"></i> Aktif'}
+                            </button>
+                            <button class="btn btn-danger btn-small delete-reminder-btn" data-reminder-id="${reminder.id}">
+                                <i class="fas fa-trash"></i> Hapus
+                            </button>
+                        </div>
+                    `;
+                    
+                    remindersList.appendChild(reminderItem);
+                });
+                
+                // Add event listeners to buttons
+                document.querySelectorAll('.toggle-reminder-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const reminderId = this.getAttribute('data-reminder-id');
+                        const reminder = userData.reminders.find(r => r.id === reminderId);
+                        
+                        if (reminder) {
+                            reminder.active = !reminder.active;
+                            saveUserData();
+                            updateUI();
+                            showNotification(
+                                `Pengingat ${reminder.active ? 'diaktifkan' : 'dinonaktifkan'}`,
+                                'success'
+                            );
+                        }
+                    });
+                });
+                
+                document.querySelectorAll('.delete-reminder-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const reminderId = this.getAttribute('data-reminder-id');
+                        
+                        if (confirm('Apakah Anda yakin ingin menghapus pengingat ini?')) {
+                            userData.reminders = userData.reminders.filter(r => r.id !== reminderId);
+                            saveUserData();
+                            updateUI();
+                            showNotification('Pengingat berhasil dihapus', 'success');
+                        }
+                    });
+                });
+            }
+            
+            // Update Emergency Requests
+            function updateEmergencyRequests() {
+                if (userData.emergencyRequests.length === 0) {
+                    emergencyRequestsList.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <p>Belum ada permintaan darurat</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // Sort emergency requests by date (newest first)
+                const sortedRequests = [...userData.emergencyRequests].sort((a, b) => 
+                    new Date(b.date) - new Date(a.date)
+                );
+                
+                emergencyRequestsList.innerHTML = '';
+                sortedRequests.forEach(request => {
+                    const requestItem = document.createElement('div');
+                    requestItem.className = 'emergency-request-item';
+                    
+                    let statusClass = '';
+                    let statusText = '';
+                    
+                    if (request.status === 'pending') {
+                        statusClass = 'status-pending';
+                        statusText = 'Menunggu Persetujuan';
+                    } else if (request.status === 'approved') {
+                        statusClass = 'status-approved';
+                        statusText = 'Disetujui';
+                    } else if (request.status === 'rejected') {
+                        statusClass = 'status-rejected';
+                        statusText = 'Ditolak';
+                    }
+                    
+                    requestItem.innerHTML = `
+                        <div class="emergency-request-header">
+                            <div class="emergency-request-amount">${formatCurrency(request.amount)}</div>
+                            <div class="emergency-request-status ${statusClass}">${statusText}</div>
+                        </div>
+                        <div class="emergency-request-reason">${request.reason}</div>
+                        <div class="emergency-request-date">${formatDate(request.date)}</div>
+                    `;
+                    
+                    emergencyRequestsList.appendChild(requestItem);
+                });
+            }
+            
+            // Update Transaction History
+            function updateTransactionHistory() {
+                if (userData.transactions.length === 0) {
+                    transactionList.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-receipt"></i>
+                            <p>Belum ada riwayat transaksi</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // Sort transactions by date (newest first)
+                const sortedTransactions = [...userData.transactions].sort((a, b) => 
+                    new Date(b.date) - new Date(a.date)
+                );
+                
+                transactionList.innerHTML = '';
+                sortedTransactions.forEach(transaction => {
+                    const transactionItem = document.createElement('div');
+                    transactionItem.className = 'transaction-item';
+                    
+                    const isIncome = transaction.type === 'add';
+                    const amountClass = isIncome ? 'income' : 'expense';
+                    const amountPrefix = isIncome ? '+' : '-';
+                    
+                    transactionItem.innerHTML = `
+                        <div class="transaction-details">
+                            <div class="transaction-type">${transaction.description}</div>
+                            <div class="transaction-date">${formatDate(transaction.date)}</div>
+                        </div>
+                        <div class="transaction-amount ${amountClass}">
+                            ${amountPrefix} ${formatCurrency(transaction.amount)}
+                        </div>
+                    `;
+                    
+                    transactionList.appendChild(transactionItem);
+                });
+            }
+            
+            // Format Currency
+            function formatCurrency(amount) {
+                return new Intl.NumberFormat('id-ID', {
+                    style: 'currency',
+                    currency: 'IDR',
+                    minimumFractionDigits: 0
+                }).format(amount);
+            }
+            
+            // Format Date
+            function formatDate(dateString) {
+                const options = { year: 'numeric', month: 'long', day: 'numeric' };
+                return new Date(dateString).toLocaleDateString('id-ID', options);
+            }
+            
+            // Validate Email
+            function validateEmail(email) {
+                const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return re.test(email);
+            }
+            
+            // Show Loading
+            function showLoading() {
+                loadingOverlay.classList.add('active');
+            }
+            
+            // Hide Loading
+            function hideLoading() {
+                loadingOverlay.classList.remove('active');
+            }
+            
+            // Show Notification
+            function showNotification(message, type = 'success') {
+                notificationMessage.textContent = message;
+                notification.className = `notification ${type} show`;
+                
+                // Add special class for success notifications
+                if (type === 'success') {
+                    notification.classList.add('success-notification');
+                }
+                
+                // Remove the show class after animation
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                    notification.classList.remove('success-notification');
+                }, 5000);
+            }
+            
+            // Show PIN Modal
+            function showPinModal() {
+                pinModal.style.display = 'flex';
+                pinInput.value = '';
+                pinInput.focus();
+            }
+            
+            // Navigation
+            homeNav.addEventListener('click', function(e) {
+                e.preventDefault();
+                showSection('home');
+            });
+            
+            statsNav.addEventListener('click', function(e) {
+                e.preventDefault();
+                showSection('stats');
+                // Resize chart when stats section is shown
+                setTimeout(() => {
+                    if (savingsChartInstance) {
+                        savingsChartInstance.resize();
+                    }
+                }, 100);
+            });
+            
+            targetsNav.addEventListener('click', function(e) {
+                e.preventDefault();
+                showSection('targets');
+            });
+            
+            notificationsNav.addEventListener('click', function(e) {
+                e.preventDefault();
+                showSection('notifications');
+            });
+            
+            profileNav.addEventListener('click', function(e) {
+                e.preventDefault();
+                showSection('profile');
+            });
+            
+            // Show Section
+            function showSection(sectionName) {
+                // Hide all sections
+                homeSection.style.display = 'none';
+                statsSection.style.display = 'none';
+                targetsSection.style.display = 'none';
+                notificationsSection.style.display = 'none';
+                profileSection.style.display = 'none';
+                settingsSection.style.display = 'none';
+                
+                // Remove active class from all nav items
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                
+                // Show selected section
+                switch(sectionName) {
+                    case 'home':
+                        homeSection.style.display = 'block';
+                        homeNav.classList.add('active');
+                        break;
+                    case 'stats':
+                        statsSection.style.display = 'block';
+                        statsNav.classList.add('active');
+                        break;
+                    case 'targets':
+                        targetsSection.style.display = 'block';
+                        targetsNav.classList.add('active');
+                        break;
+                    case 'notifications':
+                        notificationsSection.style.display = 'block';
+                        notificationsNav.classList.add('active');
+                        break;
+                    case 'profile':
+                        profileSection.style.display = 'block';
+                        profileNav.classList.add('active');
+                        break;
+                    case 'settings':
+                        settingsSection.style.display = 'block';
+                        profileNav.classList.add('active');
+                        break;
+                }
+            }
+            
+            // Profile Image Upload
+            profileImageInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        userData.profileImage = event.target.result;
+                        updateUI();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            // Avatar Edit Overlay
+            avatarEditOverlay.addEventListener('click', function() {
+                profileImageInput.click();
+            });
+            
+            // Add Money with QR
+            addMoneyBtn.addEventListener('click', function() {
+                // Generate QR Code
+                qrModal.style.display = 'flex';
+                qrCodeContainer.innerHTML = ""; // Clear previous QR code
+                
+                // Generate QR code with payment information
+                const paymentInfo = {
+                    accountNumber: "1234-5678-9012",
+                    accountName: "TabunganKu",
+                    bank: "Bank Contoh",
+                    amount: 0, // Will be filled by user
+                    userId: userData.accountId
+                };
+                
+                // Create QR code
+                new QRCode(qrCodeContainer, {
+                    text: JSON.stringify(paymentInfo),
+                    width: 200,
+                    height: 200,
+                    colorDark: "#000000",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+                
+                // Reset form
+                transferAmountInput.value = "";
+                transferNoteInput.value = "";
+                transferProofInput.value = "";
+            });
+            
+            closeQrModal.addEventListener('click', function() {
+                qrModal.style.display = 'none';
+            });
+            
+            confirmTransferBtn.addEventListener('click', function() {
+                const amount = parseFloat(transferAmountInput.value);
+                const note = transferNoteInput.value.trim() || 'Menabung';
+                const proofFile = transferProofInput.files[0];
+                
+                if (isNaN(amount) || amount <= 0) {
+                    showNotification('Masukkan jumlah yang valid', 'error');
+                    return;
+                }
+                
+                if (!proofFile) {
+                    showNotification('Harap upload bukti transfer', 'error');
+                    return;
+                }
+                
+                // Read the proof file as base64
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const proofBase64 = event.target.result;
+                    
+                    // Create transfer request
+                    const transferRequest = {
+                        id: 'TRF-' + Math.random().toString(36).substr(2, 9).toUpperCase(),
+                        accountId: userData.accountId,
+                        amount: amount,
+                        note: note,
+                        proof: proofBase64,
+                        date: new Date().toISOString(),
+                        status: 'pending'
+                    };
+                    
+                    // Add to user's transfer requests
+                    if (!userData.transferRequests) {
+                        userData.transferRequests = [];
+                    }
+                    
+                    userData.transferRequests.push(transferRequest);
+                    
+                    // Save data
+                    saveUserData();
+                    
+                    // Close modal
+                    qrModal.style.display = 'none';
+                    
+                    // Show notification
+                    showNotification('Bukti transfer telah dikirim untuk konfirmasi admin', 'info');
+                    
+                    // Add notification
+                    addNotification(
+                        'Transfer Sedang Diproses',
+                        `Transfer sebesar ${formatCurrency(amount)} sedang menunggu konfirmasi admin.`,
+                        'info'
+                    );
+                    
+                    // Update UI
+                    updateUI();
+                };
+                
+                reader.readAsDataURL(proofFile);
+            });
+            
+            // Add Money (Direct)
+            closeAddModal.addEventListener('click', function() {
+                addMoneyModal.style.display = 'none';
+            });
+            
+            confirmAddBtn.addEventListener('click', function() {
+                const amount = parseFloat(addAmount.value);
+                if (isNaN(amount) || amount <= 0) {
+                    showNotification('Masukkan jumlah yang valid', 'error');
+                    return;
+                }
+                
+                const note = addNote.value.trim() || 'Menabung';
+                
+                // Check if this is for a target
+                const targetId = addMoneyModal.getAttribute('data-target-id');
+                
+                // Update balance
+                userData.balance += amount;
+                
+                // Add transaction
+                userData.transactions.push({
+                    type: 'add',
+                    amount: amount,
+                    description: note,
+                    date: new Date().toISOString()
+                });
+                
+                // If this is for a target, update the target
+                if (targetId) {
+                    const target = userData.targets.find(t => t.id === targetId);
+                    if (target) {
+                        target.currentAmount += amount;
+                        
+                        // Check if target is reached
+                        if (target.currentAmount >= target.amount) {
+                            addNotification(
+                                'Target Tercapai!',
+                                `Selamat! Anda telah mencapai target "${target.name}" sebesar ${formatCurrency(target.amount)}.`,
+                                'success'
+                            );
+                        }
+                    }
+                }
+                
+                // Save data
+                saveUserData();
+                
+                // Update UI
+                updateUI();
+                
+                // Close modal
+                addMoneyModal.style.display = 'none';
+                
+                // Show notification
+                showNotification(`Berhasil menambahkan tabungan sebesar ${formatCurrency(amount)}`);
+            });
+            
+            // Withdraw Money
+            withdrawBtn.addEventListener('click', function() {
+                withdrawModal.style.display = 'flex';
+                withdrawAmount.value = '';
+                emergencyAmount.value = '';
+                withdrawNote.value = '';
+                emergencyReason.value = '';
+                
+                // Only show emergency withdrawal option
+                withdrawNormalContent.style.display = 'none';
+                withdrawEmergencyContent.style.display = 'block';
+                emergencyAmount.focus();
+            });
+            
+            closeWithdrawModal.addEventListener('click', function() {
+                withdrawModal.style.display = 'none';
+            });
+            
+            confirmWithdrawBtn.addEventListener('click', function() {
+                const amount = parseFloat(withdrawAmount.value);
+                if (isNaN(amount) || amount <= 0) {
+                    showNotification('Masukkan jumlah yang valid', 'error');
+                    return;
+                }
+                
+                if (amount > userData.balance) {
+                    showNotification('Saldo tidak mencukupi', 'error');
+                    return;
+                }
+                
+                const note = withdrawNote.value.trim() || 'Menarik uang';
+                
+                // Update balance
+                userData.balance -= amount;
+                
+                // Add transaction
+                userData.transactions.push({
+                    type: 'withdraw',
+                    amount: amount,
+                    description: note,
+                    date: new Date().toISOString()
+                });
+                
+                // Save data
+                saveUserData();
+                
+                // Update UI
+                updateUI();
+                
+                // Close modal
+                withdrawModal.style.display = 'none';
+                
+                // Show notification
+                showNotification(`Berhasil menarik uang sebesar ${formatCurrency(amount)}`);
+            });
+            
+            requestEmergencyBtn.addEventListener('click', function() {
+                const amount = parseFloat(emergencyAmount.value);
+                if (isNaN(amount) || amount <= 0) {
+                    showNotification('Masukkan jumlah yang valid', 'error');
+                    return;
+                }
+                
+                if (amount > userData.balance) {
+                    showNotification('Saldo tidak mencukupi', 'error');
+                    return;
+                }
+                
+                const reason = emergencyReason.value.trim();
+                if (!reason) {
+                    showNotification('Harap isi alasan darurat', 'error');
+                    return;
+                }
+                
+                // Show emergency approval modal
+                emergencyAmountDisplay.textContent = formatCurrency(amount);
+                emergencyReasonDisplay.textContent = reason;
+                emergencyApprovalModal.style.display = 'flex';
+            });
+            
+            cancelEmergencyBtn.addEventListener('click', function() {
+                emergencyApprovalModal.style.display = 'none';
+            });
+            
+            submitEmergencyBtn.addEventListener('click', function() {
+                const amount = parseFloat(emergencyAmount.value);
+                const reason = emergencyReason.value.trim();
+                
+                // Add emergency request
+                const requestId = 'REQ-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+                userData.emergencyRequests.push({
+                    id: requestId,
+                    amount: amount,
+                    reason: reason,
+                    date: new Date().toISOString(),
+                    status: 'pending'
+                });
+                
+                // Save data
+                saveUserData();
+                
+                // Close modals
+                emergencyApprovalModal.style.display = 'none';
+                withdrawModal.style.display = 'none';
+                
+                // Update UI
+                updateUI();
+                
+                // Show notification
+                showNotification('Permintaan darurat telah diajukan dan menunggu persetujuan admin', 'warning');
+            });
+            
+            closeEmergencyModal.addEventListener('click', function() {
+                emergencyApprovalModal.style.display = 'none';
+            });
+            
+            // Add Target
+            addTargetBtn.addEventListener('click', function() {
+                addTargetModal.style.display = 'flex';
+                targetName.value = '';
+                targetAmountInput.value = '';
+                targetDate.value = '';
+                targetName.focus();
+            });
+            
+            closeTargetModal.addEventListener('click', function() {
+                addTargetModal.style.display = 'none';
+            });
+            
+            confirmAddTargetBtn.addEventListener('click', function() {
+                const name = targetName.value.trim();
+                const amount = parseFloat(targetAmountInput.value);
+                const date = targetDate.value;
+                
+                if (!name) {
+                    showNotification('Nama target tidak boleh kosong', 'error');
+                    return;
+                }
+                
+                if (isNaN(amount) || amount <= 0) {
+                    showNotification('Jumlah target harus lebih dari 0', 'error');
+                    return;
+                }
+                
+                if (!date) {
+                    showNotification('Tanggal target tidak boleh kosong', 'error');
+                    return;
+                }
+                
+                // Add target
+                const targetId = 'TGT-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+                userData.targets.push({
+                    id: targetId,
+                    name: name,
+                    amount: amount,
+                    currentAmount: 0,
+                    targetDate: date,
+                    createdDate: new Date().toISOString()
+                });
+                
+                // Save data
+                saveUserData();
+                
+                // Close modal
+                addTargetModal.style.display = 'none';
+                
+                // Update UI
+                updateUI();
+                
+                // Show notification
+                showNotification('Target tabungan berhasil ditambahkan', 'success');
+            });
+            
+            // Add Reminder
+            addReminderBtn.addEventListener('click', function() {
+                addReminderModal.style.display = 'flex';
+                reminderName.value = '';
+                reminderAmount.value = '';
+                reminderFrequency.value = 'daily';
+                reminderTime.value = '08:00';
+                reminderName.focus();
+            });
+            
+            closeReminderModal.addEventListener('click', function() {
+                addReminderModal.style.display = 'none';
+            });
+            
+            confirmAddReminderBtn.addEventListener('click', function() {
+                const name = reminderName.value.trim();
+                const amount = parseFloat(reminderAmount.value);
+                const frequency = reminderFrequency.value;
+                const time = reminderTime.value;
+                
+                if (!name) {
+                    showNotification('Nama pengingat tidak boleh kosong', 'error');
+                    return;
+                }
+                
+                if (isNaN(amount) || amount <= 0) {
+                    showNotification('Jumlah harus lebih dari 0', 'error');
+                    return;
+                }
+                
+                if (!time) {
+                    showNotification('Waktu tidak boleh kosong', 'error');
+                    return;
+                }
+                
+                // Add reminder
+                const reminderId = 'RMD-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+                userData.reminders.push({
+                    id: reminderId,
+                    name: name,
+                    amount: amount,
+                    frequency: frequency,
+                    time: time,
+                    active: true,
+                    createdDate: new Date().toISOString()
+                });
+                
+                // Save data
+                saveUserData();
+                
+                // Close modal
+                addReminderModal.style.display = 'none';
+                
+                // Update UI
+                updateUI();
+                
+                // Show notification
+                showNotification('Pengingat berhasil ditambahkan', 'success');
+            });
+            
+            // Share Progress
+            shareProgressBtn.addEventListener('click', function() {
+                shareProgressModal.style.display = 'flex';
+                shareMessage.value = `Saya sudah mencapai target tabungan saya! #TabunganKu`;
+            });
+            
+            closeShareModal.addEventListener('click', function() {
+                shareProgressModal.style.display = 'none';
+            });
+            
+            shareFacebookBtn.addEventListener('click', function() {
+                const message = shareMessage.value;
+                const url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}&quote=${encodeURIComponent(message)}`;
+                window.open(url, '_blank');
+                shareProgressModal.style.display = 'none';
+            });
+            
+            shareTwitterBtn.addEventListener('click', function() {
+                const message = shareMessage.value;
+                const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(message)}&url=${encodeURIComponent(window.location.href)}`;
+                window.open(url, '_blank');
+                shareProgressModal.style.display = 'none';
+            });
+            
+            shareWhatsappBtn.addEventListener('click', function() {
+                const message = shareMessage.value;
+                const url = `https://wa.me/?text=${encodeURIComponent(message + ' ' + window.location.href)}`;
+                window.open(url, '_blank');
+                shareProgressModal.style.display = 'none';
+            });
+            
+            copyLinkBtn.addEventListener('click', function() {
+                const dummy = document.createElement('input');
+                document.body.appendChild(dummy);
+                dummy.value = window.location.href;
+                dummy.select();
+                document.execCommand('copy');
+                document.body.removeChild(dummy);
+                
+                showNotification('Tautan berhasil disalin!', 'success');
+                shareProgressModal.style.display = 'none';
+            });
+            
+            // Calculator
+            calculateBtn.addEventListener('click', function() {
+                const target = parseFloat(calcTarget.value);
+                const period = parseFloat(calcPeriod.value);
+                
+                if (isNaN(target) || target <= 0) {
+                    showNotification('Masukkan target yang valid', 'error');
+                    return;
+                }
+                
+                if (isNaN(period) || period <= 0) {
+                    showNotification('Masukkan periode yang valid', 'error');
+                    return;
+                }
+                
+                const monthly = target / period;
+                monthlyAmount.textContent = formatCurrency(monthly);
+                calculatorResult.style.display = 'block';
+            });
+            
+            // Settings
+            appNotificationsToggle.addEventListener('change', function() {
+                userData.settings.appNotifications = this.checked;
+                saveUserData();
+                showNotification(
+                    `Notifikasi aplikasi ${this.checked ? 'diaktifkan' : 'dinonaktifkan'}`,
+                    'success'
+                );
+            });
+            
+            emailNotificationsToggle.addEventListener('change', function() {
+                userData.settings.emailNotifications = this.checked;
+                saveUserData();
+                showNotification(
+                    `Notifikasi email ${this.checked ? 'diaktifkan' : 'dinonaktifkan'}`,
+                    'success'
+                );
+            });
+            
+            pinToggle.addEventListener('change', function() {
+                if (this.checked) {
+                    // Show PIN setup modal
+                    const newPin = prompt('Masukkan PIN 4 digit:');
+                    if (newPin && newPin.length === 4 && /^\d+$/.test(newPin)) {
+                        userData.settings.pinEnabled = true;
+                        userData.settings.pin = newPin;
+                        saveUserData();
+                        showNotification('PIN berhasil diatur', 'success');
+                    } else {
+                        this.checked = false;
+                        showNotification('PIN harus 4 digit angka', 'error');
+                    }
+                } else {
+                    if (confirm('Apakah Anda yakin ingin menonaktifkan PIN?')) {
+                        userData.settings.pinEnabled = false;
+                        userData.settings.pin = '';
+                        saveUserData();
+                        showNotification('PIN berhasil dinonaktifkan', 'success');
+                    } else {
+                        this.checked = true;
+                    }
+                }
+            });
+            
+            biometricToggle.addEventListener('change', function() {
+                userData.settings.biometricEnabled = this.checked;
+                saveUserData();
+                showNotification(
+                    `Autentikasi biometrik ${this.checked ? 'diaktifkan' : 'dinonaktifkan'}`,
+                    'success'
+                );
+            });
+            
+            // Mark All Notifications as Read
+            markAllReadBtn.addEventListener('click', function() {
+                userData.notifications.forEach(notification => {
+                    notification.read = true;
+                });
+                saveUserData();
+                updateNotificationsUI();
+                showNotification('Semua notifikasi ditandai sebagai dibaca', 'success');
+            });
+            
+            // PIN Modal
+            confirmPinBtn.addEventListener('click', function() {
+                const pin = pinInput.value;
+                
+                if (pin === userData.settings.pin) {
+                    pinModal.style.display = 'none';
+                } else {
+                    showNotification('PIN salah', 'error');
+                    pinInput.value = '';
+                    pinInput.focus();
+                }
+            });
+            
+            // Save Profile Changes
+            saveProfileChangesBtn.addEventListener('click', function() {
+                const newUsername = editUsername.value.trim();
+                const newEmail = editEmail.value.trim();
+                const newPhone = editPhone.value.trim();
+                const newBirthdate = editBirthdate.value;
+                const newTarget = parseFloat(editTarget.value);
+                
+                if (!newUsername) {
+                    showNotification('Nama pengguna tidak boleh kosong', 'error');
+                    return;
+                }
+                
+                if (isNaN(newTarget) || newTarget <= 0) {
+                    showNotification('Target tabungan harus lebih dari 0', 'error');
+                    return;
+                }
+                
+                // Validate email if provided
+                if (newEmail && !validateEmail(newEmail)) {
+                    showNotification('Format email tidak valid', 'error');
+                    return;
+                }
+                
+                // Update user data
+                userData.username = newUsername;
+                userData.email = newEmail;
+                userData.phone = newPhone;
+                userData.birthdate = newBirthdate;
+                userData.target = newTarget;
+                
+                // Save data
+                saveUserData();
+                
+                // Update UI
+                updateUI();
+                
+                // Show notification
+                showNotification('Perubahan profil berhasil disimpan');
+            });
+            
+            // Logout
+            logoutBtn.addEventListener('click', function() {
+                if (confirm('Apakah Anda yakin ingin keluar?')) {
+                    // Clear user data from localStorage
+                    localStorage.removeItem('tabunganUserData');
+                    
+                    // Redirect to login page or reload
+                    window.location.reload();
+                }
+            });
+            
+            // Recovery Account
+            recoveryAccountBtn.addEventListener('click', function() {
+                recoveryModal.style.display = 'flex';
+            });
+            
+            recoveryAccountSettingsBtn.addEventListener('click', function() {
+                recoveryModal.style.display = 'flex';
+            });
+            
+            closeRecoveryModal.addEventListener('click', function() {
+                recoveryModal.style.display = 'none';
+            });
+            
+            recoverAccountBtn.addEventListener('click', async function() {
+                const accountId = recoveryAccountId.value.trim();
+                const code = recoveryCode.value.trim();
+                
+                if (!accountId || !code) {
+                    showNotification('ID Akun dan Kode Pengembalian harus diisi', 'error');
+                    return;
+                }
+                
+                if (code.length !== 5 || !/^\d+$/.test(code)) {
+                    showNotification('Kode Pengembalian harus 5 digit angka', 'error');
+                    return;
+                }
+                
+                showLoading();
+                
+                try {
+                    const response = await fetch('/api/recover-account', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            accountId,
+                            recoveryCode: code
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        // Update user data
+                        userData = data.userData;
+                        saveUserData();
+                        updateUI();
+                        
+                        // Close modal
+                        recoveryModal.style.display = 'none';
+                        
+                        showNotification('Akun berhasil dipulihkan!', 'success');
+                    } else {
+                        showNotification(data.message || 'Gagal memulihkan akun', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error recovering account:', error);
+                    showNotification('Terjadi kesalahan saat memulihkan akun', 'error');
+                } finally {
+                    hideLoading();
+                }
+            });
+            
+            // Check for notifications
+            async function checkForNotifications() {
+                try {
+                    const response = await fetch(`/api/check-notifications/${userData.accountId}`);
+                    const data = await response.json();
+                    
+                    if (data.success && data.hasNewNotifications) {
+                        // Update notifications
+                        userData.notifications = data.notifications;
+                        updateNotificationsUI();
+                        
+                        // Show notification
+                        showNotification('Anda memiliki notifikasi baru', 'info');
+                    }
+                } catch (error) {
+                    console.error('Error checking notifications:', error);
+                }
+            }
+            
+            // Close modals when clicking outside
+            window.addEventListener('click', function(e) {
+                if (e.target === addMoneyModal) {
+                    addMoneyModal.style.display = 'none';
+                }
+                if (e.target === qrModal) {
+                    qrModal.style.display = 'none';
+                }
+                if (e.target === withdrawModal) {
+                    withdrawModal.style.display = 'none';
+                }
+                if (e.target === emergencyApprovalModal) {
+                    emergencyApprovalModal.style.display = 'none';
+                }
+                if (e.target === addTargetModal) {
+                    addTargetModal.style.display = 'none';
+                }
+                if (e.target === addReminderModal) {
+                    addReminderModal.style.display = 'none';
+                }
+                if (e.target === shareProgressModal) {
+                    shareProgressModal.style.display = 'none';
+                }
+                if (e.target === pinModal) {
+                    // Prevent closing PIN modal by clicking outside
+                }
+                if (e.target === successModal) {
+                    successModal.style.display = 'none';
+                }
+                if (e.target === recoveryModal) {
+                    recoveryModal.style.display = 'none';
+                }
+            });
+            
+            // Success Modal
+            closeSuccessModal.addEventListener('click', function() {
+                successModal.style.display = 'none';
+            });
+            
+            // Show Success Modal
+            function showSuccessModal(message, balance) {
+                successMessage.textContent = message;
+                successBalanceAmount.textContent = formatCurrency(balance);
+                successModal.style.display = 'flex';
+                
+                // Auto close after 5 seconds
+                setTimeout(() => {
+                    successModal.style.display = 'none';
+                }, 5000);
+            }
+            
+            // Play Success Sound
+            function playSuccessSound() {
+                // Create audio context for better browser compatibility
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                const audioCtx = new AudioContext();
+                
+                // Create oscillator
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                
+                // Configure oscillator
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                oscillator.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+                oscillator.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2); // G5
+                
+                // Configure gain
+                gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+                
+                // Play sound
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.5);
+            }
+            
+            // Play Notification Sound
+            function playNotificationSound() {
+                // Create audio context for better browser compatibility
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                const audioCtx = new AudioContext();
+                
+                // Create oscillator
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                
+                // Configure oscillator
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(659.25, audioCtx.currentTime); // E5
+                oscillator.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.1); // G5
+                oscillator.frequency.setValueAtTime(1046.50, audioCtx.currentTime + 0.2); // C6
+                
+                // Configure gain
+                gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+                
+                // Play sound
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.5);
+            }
+            
+            // Animate Balance Update
+            function animateBalanceUpdate() {
+                const balanceElement = document.getElementById('balanceAmount');
+                balanceElement.style.transition = 'transform 0.5s ease, color 0.5s ease';
+                balanceElement.style.transform = 'scale(1.2)';
+                balanceElement.style.color = '#10b981'; // Green color
+                
+                setTimeout(() => {
+                    balanceElement.style.transform = 'scale(1)';
+                    balanceElement.style.color = ''; // Reset to original color
+                }, 500);
+            }
+            
+            // Initialize the app if user has already agreed to terms
+            if (hasAgreedToTerms) {
+                initApp();
+            }
+            
+            // Check for request updates every 10 seconds
+            setInterval(checkRequestUpdates, 10000);
+            
+            // Check for reminders every minute
+            setInterval(checkReminders, 60000);
+            
+            // Check for notifications every 30 seconds
+            setInterval(checkForNotifications, 30000);
+        });
+    </script>
+</body>
+</html>
